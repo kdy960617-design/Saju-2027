@@ -775,7 +775,11 @@
     const hourTxt = res.hasHour ? ` · ${S.STEM_KO[res.pillars[0].stem]}${S.BRANCH_KO[res.pillars[0].branch]}시` : ' · 시간 모름';
 
     return `
-    <div class="brand-line">2027 정미년 신년운세 · 무료</div>
+    <div class="brand-line">2027 정미년 신년운세</div>
+    <div class="result-offer" aria-label="연말·연초 무료 이벤트, 정가 1,800원에서 0원">
+      <span class="ro-label">연말·연초 무료 이벤트</span>
+      <span class="ro-price"><del>1,800원</del><span class="ro-arrow" aria-hidden="true">→</span><b>0원</b></span>
+    </div>
     <div class="summary-bar">
       <div class="who">
         <b>${name ? name + '님의 사주' : '내 사주'}</b>
@@ -1002,7 +1006,7 @@
       g.textAlign = 'center';
       g.fillStyle = 'rgba(219,188,124,0.62)'; g.font = `400 23px ${SANS}`;
       const site = location.protocol.indexOf('http') === 0 ? (location.host + location.pathname).replace(/\/$/, '') : '2027 정미년 신년운세';
-      g.fillText('무료 사주풀이 · ' + site, W / 2, H - 80);
+      g.fillText('연말·연초 무료 사주풀이 · ' + site, W / 2, H - 80);
 
       try { document.fonts && document.fonts.ready.then(() => resolve(cv)); } catch (e) { resolve(cv); }
       resolve(cv);

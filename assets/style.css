@@ -97,14 +97,42 @@ body {
 }
 .chips {
   list-style: none; margin: 0; padding: 0;
-  display: flex; justify-content: center; gap: 8px;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
 }
 .chips li {
   font-size: 11px; color: var(--gold);
   border: 1px solid var(--line); border-radius: 999px;
   padding: 5px 11px; letter-spacing: .04em;
   background: rgba(219,188,124,.05);
+  white-space: nowrap;
 }
+.chips li.chip-offer {
+  display: inline-flex; align-items: baseline; gap: 4px;
+  border-color: var(--line-strong);
+  background: linear-gradient(180deg, rgba(219,188,124,.18), rgba(219,188,124,.05));
+}
+.chip-offer del {
+  color: #8E97A7; text-decoration: line-through;
+  text-decoration-color: rgba(219,188,124,.75); text-decoration-thickness: 1px;
+}
+.chip-offer span { color: var(--gold-deep); font-size: 10px; }
+.chip-offer b { color: #F6E0AD; font-weight: 700; }
+
+/* 연말·연초 특별 무료 이벤트 배지 (히어로 최상단) */
+.event-badge {
+  position: relative;
+  display: inline-flex; align-items: center; gap: 9px;
+  margin: 0 auto 20px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: linear-gradient(180deg, rgba(219,188,124,.22), rgba(219,188,124,.06));
+  box-shadow: 0 0 0 4px rgba(219,188,124,.045), 0 12px 26px -18px rgba(219,188,124,.9), inset 0 1px 0 rgba(255,255,255,.14);
+  font-size: 12px; font-weight: 600; letter-spacing: .06em;
+  color: #F6E7C6; white-space: nowrap;
+}
+.event-badge .eb-star { color: var(--gold); font-size: 8px; line-height: 1; }
+.event-badge .eb-text { line-height: 1.2; }
 
 /* ---------------- card / form ---------------- */
 .card {
@@ -188,6 +216,46 @@ select {
 .cta:active { transform: translateY(1px) scale(.995); filter: brightness(.97); }
 .form-note {
   margin: 12px 0 0; font-size: 11px; color: #5E6676; text-align: center;
+}
+
+/* 연말·연초 무료 이벤트 — 1,800원 → 0원 (CTA 바로 위) */
+.event-offer {
+  margin: 4px 0 14px;
+  padding: 12px 12px 11px;
+  text-align: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background:
+    radial-gradient(90% 150% at 50% 0%, rgba(219,188,124,.17), transparent 70%),
+    linear-gradient(180deg, rgba(219,188,124,.07), rgba(255,255,255,.02));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 12px 24px -20px rgba(0,0,0,.9);
+}
+.eo-head {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: 11.5px; font-weight: 600; letter-spacing: .02em; color: #F6E7C6;
+}
+.eo-star { font-size: 8px; color: var(--gold); line-height: 1; }
+.eo-price {
+  display: flex; align-items: baseline; justify-content: center; gap: 10px;
+  margin-top: 5px; line-height: 1;
+}
+.eo-old {
+  font-size: 16px; font-weight: 500; letter-spacing: .01em; color: #9AA1AE;
+  text-decoration: line-through; text-decoration-color: rgba(219,188,124,.8);
+  text-decoration-thickness: 1.5px; text-decoration-skip-ink: none;
+}
+.eo-arrow { font-size: 15px; color: var(--gold-deep); }
+.eo-now {
+  font-family: "Noto Serif KR", "Noto Serif CJK KR", serif;
+  font-size: 25px; font-weight: 700; line-height: 1;
+  background: linear-gradient(180deg, #F9E9C3 10%, var(--gold) 60%, var(--gold-deep) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 4px 10px rgba(219,188,124,.25));
+}
+.eo-note { margin: 5px 0 0; font-size: 10.5px; color: #7C8494; letter-spacing: .01em; }
+@media (max-width: 360px) {
+  .event-badge { font-size: 11px; padding: 6px 13px; gap: 7px; }
+  .eo-now { font-size: 23px; }
 }
 .error-msg {
   margin: 10px 0 0; font-size: 12.5px; color: #E08C7B;
@@ -698,8 +766,28 @@ select {
 .brand-line {
   text-align: center;
   font-size: 11px; letter-spacing: .22em; color: var(--gold);
-  margin: 18px 0 12px;
+  margin: 18px 0 10px;
   text-transform: uppercase;
+}
+.result-offer {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 4px 9px;
+  width: fit-content; max-width: 100%;
+  margin: 0 auto 14px; padding: 6px 13px;
+  border: 1px solid var(--line-strong); border-radius: 999px;
+  background: linear-gradient(180deg, rgba(219,188,124,.16), rgba(219,188,124,.05));
+  font-size: 11.5px; letter-spacing: .02em;
+}
+.result-offer .ro-label { color: #F6E7C6; font-weight: 600; }
+.result-offer .ro-price { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+.result-offer del {
+  color: #8E97A7; text-decoration: line-through;
+  text-decoration-color: rgba(219,188,124,.8); text-decoration-thickness: 1px;
+  text-decoration-skip-ink: none;
+}
+.result-offer .ro-arrow { color: var(--gold-deep); font-size: 10.5px; }
+.result-offer b {
+  font-family: "Noto Serif KR", "Noto Serif CJK KR", serif;
+  font-size: 14px; font-weight: 700; color: #F6E0AD;
 }
 .month-detail { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(219,188,124,.12); }
 .month-detail p { margin: 0 0 6px; font-size: 12.5px; color: #A9B0BE; line-height: 1.7; }
