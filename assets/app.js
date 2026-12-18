@@ -153,6 +153,7 @@
     box.hidden = false;
     $('formCard').hidden = true;
     $('hero').hidden = true;
+    bindSummary(res, reading);
     bindShare(res, reading, input);
     history.replaceState(null, '', buildShareUrl(input));
     if (!silent) {
@@ -484,78 +485,213 @@
   }
 
   // 한눈에 보는 핵심 요약 — summary-bar 바로 아래, 01 사주 원국표 위
-  function summaryCard(res, rd) {
-    const dm = rd.dayMaster;
-    const si = rd.strengthInfo, yin = rd.yongshin, y = rd.year2027;
+  // 항목 선택 칩 + 선택한 항목을 도사가 섞어 말하듯 풀어 주는 브리핑
+  const SUMMARY_TOPICS = [
+    { key: 'nature', label: '기질·용신' },
+    { key: 'year', label: '2027 총운' },
+    { key: 'money', label: '재물·일' },
+    { key: 'love', label: '연애·관계' },
+    { key: 'timing', label: '월별·대운' }
+  ];
+  const SUMMARY_LEAD = { year: '여기에 ', money: '게다가 ', love: '한편 ' };
+  const SUMMARY_LOVE_VIBE = {
+    '비견': '서로의 페이스를 존중하는 게 관건인 해', '겁재': '선을 분명히 그어야 마음이 편한 해',
+    '식신': '같이 먹고 웃는 자리가 매력이 되는 해', '상관': '솔직함이 무기지만 말조심도 필요한 해',
+    '편재': '인연의 폭이 넓어져 선택이 고민되는 해', '정재': '관계가 현실로 진전되기 좋은 해',
+    '편관': '약속과 규칙이 중요해지는 해', '정관': '진지한 만남으로 이어지기 좋은 해',
+    '편인': '생각이 많아져 물어보는 게 이득인 해', '정인': '따뜻하고 보호적인 관계로 흐르기 좋은 해'
+  };
+  let summaryOn = new Set(SUMMARY_TOPICS.map(t => t.key));
+
+  function hasBatchim(word) {
+    const ch = String(word).replace(/[)\]\s]+$/, '').slice(-1);
+    const c = ch.charCodeAt(0);
+    return c >= 0xAC00 && c <= 0xD7A3 && ((c - 0xAC00) % 28) !== 0;
+  }
+  function josa(word, withB, withoutB) { return word + (hasBatchim(word) ? withB : withoutB); }
+  function josaTail(word, withB, withoutB) { return hasBatchim(word) ? withB : withoutB; }
+
+  function summaryParts(res, rd) {
+    const dm = rd.dayMaster, si = rd.strengthInfo, yin = rd.yongshin, y = rd.year2027;
     const dayElem = S.STEM_ELEM[res.dayStem];
-    const dayLine = `${dm.ko}${S.ELEM_KO[dayElem]}(${dm.hanja}${S.ELEM_HANJA[dayElem]}) · ${dm.nick}`;
-    const strengthTxt = `${si.level} ${si.total > 0 ? '+' : ''}${si.total}점`;
-    const yongHtml = `<span class="gl-tag">용신</span> <b class="${ELEM_CLASS[yin.yong]}">${S.ELEM_HANJA[yin.yong]}</b><span>(${yin.rel.yong})</span>`
-      + ` <i class="gl-dot">·</i> <span class="gl-tag">희신</span> <b class="${ELEM_CLASS[yin.hui]}">${S.ELEM_HANJA[yin.hui]}</b><span>(${yin.rel.hui})</span>`;
+    const dayLabel = `${dm.ko}${S.ELEM_KO[dayElem]}(${dm.hanja}${S.ELEM_HANJA[dayElem]})`;
+    const signed = (si.total > 0 ? '+' : '') + si.total;
+    const weak = si.idx <= 2, strong = si.idx >= 4;
+    const strengthClause = weak
+      ? '혼자 짊어지기보다 배움·사람에 기대는 쪽이 이득이에요'
+      : strong
+        ? '넘치는 힘은 밖으로 꺼내 쏟아야 재능이 돼요'
+        : '치우침 없이 유연하게 쓰는 게 무기예요';
+
+    const yhPair = `${S.ELEM_HANJA[yin.yong]}(${yin.rel.yong})·${S.ELEM_HANJA[yin.hui]}(${yin.rel.hui})`;
+    const yhHtml = `<b class="${ELEM_CLASS[yin.yong]}">${S.ELEM_HANJA[yin.yong]}</b>(${yin.rel.yong})·<b class="${ELEM_CLASS[yin.hui]}">${S.ELEM_HANJA[yin.hui]}</b>(${yin.rel.hui})`;
+    const nature = [
+      `타고난 바탕은 <b>${dayLabel}</b>, ${dm.image} 같은 기질에 신강도는 <b>${si.level} ${signed}점</b> — ${strengthClause}.`,
+      `기운은 ${yhHtml}${josaTail(yhPair, '을', '를')} 채워 주면 좋아요 — ${esc(rd.lucky.tip)}.`
+    ];
+
+    const kinds = new Set(y.relations.map(r => r.kind));
+    const fr = kinds.has('형') || kinds.has('해') || kinds.has('파');
+    const relClause = kinds.has('충') && (kinds.has('합') || fr)
+      ? '원국엔 충(沖)과 합(合)이 함께 걸려 움직일 자리와 지킬 자리를 가려야 해요'
+      : kinds.has('충')
+        ? '원국엔 충(沖)이 걸린 자리가 있어 이동·변동이 크니 준비됐을 때만 움직이세요'
+        : kinds.has('합') && fr
+          ? '원국엔 합(合)도 붙고 형·해도 스쳐 사람을 가려 가까이하세요'
+          : kinds.has('합')
+            ? '원국엔 합(合)이 붙는 자리가 있어 인연·협력이 부드럽게 따라와요'
+            : fr
+              ? '원국엔 형·해가 스쳐 말 한마디, 문서 한 줄을 더 다듬으세요'
+              : kinds.has('비화')
+                ? '원국과 같은 글자가 겹쳐(伏吟) 그 자리 일이 두 배로 부각돼요'
+                : '원국과 크게 부딪히는 자리가 없어 잔잔하게 흘러가요';
     const yTone = y.elemScore >= 0.3 ? 'good' : (y.elemScore <= -0.3 ? 'warn' : 'mid');
-    const hourTag = res.hasHour
-      ? `시주 반영 · ${S.STEM_KO[res.pillars[0].stem]}${S.BRANCH_KO[res.pillars[0].branch]}시(${S.STEMS[res.pillars[0].stem]}${S.BRANCHES[res.pillars[0].branch]}) · 8글자 기준`
-      : '삼주 기준 · 시간 입력 시 더 정확';
+    const year = [
+      `2027 정미년은 <b>‘${esc(y.headline)}’</b> — 하늘 <b>${y.stemSipsin}</b>·땅 <b>${josa(y.branchSipsin, '이', '가')}</b> 들어오고, 올해 火·土 기운은 내 사주에 <b class="hl-${yTone}">‘${esc(y.elemLabel)}’</b> 쪽이에요. ${relClause}.`
+    ];
+
+    const fFire = yin.favor[1], fEarth = yin.favor[2];
+    const kw = rd.keywords.slice(0, 2);
+    const earthShort = fEarth > 0.3 ? '未土가 재물을 북돋아 수입 통로가 넓어지는 쪽이고'
+      : fEarth < -0.3 ? '未土가 재물엔 부담이라 새는 돈부터 막는 쪽이고'
+        : '未土는 무난해서 번 만큼 지키는 게 관건이고';
+    const fireShort = fFire > 0.3 ? '丁火가 일·표현에 힘을 실어 줘요'
+      : fFire < -0.3 ? '丁火가 부담이라 과로는 줄이세요'
+        : '丁火는 무난하게 받쳐 줘요';
+    const money = [`돈과 일은 <b>‘${kw[0]}·${kw[1]}’</b> 감각이 먹히는 해 — ${earthShort}, ${fireShort}.`];
+
+    const partner = state.gender === 'f' ? '야망이 뚜렷한 사람' : '생활을 잘 챙기는 사람';
+    const relLove = (function () {
+      const r = y.relations.find(x => x.pillar === '일' && x.axis === '지지');
+      if (!r) return '';
+      if (r.kind === '합') return ' 일지에 합이 붙어 가정·배우자 쪽에 결실이 따라와요.';
+      if (r.kind === '충') return ' 일지에 충이 걸려 가까운 사이에 변화가 생기니 대화로 풀어 가세요.';
+      if (r.kind === '형' || r.kind === '해') return ' 일지에 형·해가 스쳐 가까울수록 말을 다듬어야 해요.';
+      if (r.kind === '비화') return ' 일지가 같은 글자로 겹쳐(伏吟) 내 자리 일이 두 배로 부각돼요.';
+      if (r.kind === '파') return ' 일지에 파가 걸려 약속이 어긋나기 쉬우니 일정에 여유를 두세요.';
+      return '';
+    })();
+    const loveVibe = SUMMARY_LOVE_VIBE[y.stemSipsin] || '서로의 리듬을 맞춰 가는 게 좋은 해';
+    const love = [`인연 쪽은 ${loveVibe} — 마음이 가는 상대는 나보다 ${partner} 쪽이에요.${relLove}`];
+
     const bestTxt = rd.best.length
-      ? rd.best.slice(0, 3).map(m => `${m.month}월 ${m.ganzhi}`).join(' · ') + (rd.best.length > 3 ? ` 외 ${rd.best.length - 3}개` : '')
-      : '두드러지게 강한 달 없음';
+      ? rd.best.slice(0, 3).map(m => `${m.month}월 ${m.ganzhi}`).join('·') + (rd.best.length > 3 ? ` 외 ${rd.best.length - 3}개` : '')
+      : '';
     const warnTxt = rd.warn.length
       ? rd.warn.slice(0, 6).map(m => `${m.month}월`).join('·') + (rd.warn.length > 6 ? ` 외 ${rd.warn.length - 6}개` : '')
-      : '크게 꺾이는 달 없음';
+      : '';
+    const monthClause = bestTxt && warnTxt
+      ? `좋은 달은 <b>${bestTxt}</b>, 조심할 달은 <b class="hl-warn">${warnTxt}</b>${josaTail(warnTxt, '이에요', '예요')}.`
+      : bestTxt
+        ? `좋은 달은 <b>${bestTxt}</b>이고, 크게 꺾이는 달은 없어요.`
+        : warnTxt
+          ? `눈에 띄게 좋은 달은 없고, 조심할 달은 <b class="hl-warn">${warnTxt}</b>${josaTail(warnTxt, '이에요', '예요')}.`
+          : '크게 튀는 달 없이 잔잔하게 흘러가요.';
+
     const dw = rd.daewun;
-    let dwPick = null, dwTone = 'mid';
+    let dwPick = null;
     if (dw && dw.items && dw.items.length) {
       dwPick = dw.items.find(d => d.current) || dw.items.find(d => d.ageEnd >= dw.age) || dw.items[dw.items.length - 1];
-      dwTone = dwPick.tone || 'mid';
     }
-    const dwMain = dwPick ? `${dwPick.ageStart}~${dwPick.ageEnd}세 ${dwPick.ganzhi}(${dwPick.sipsinStem}·${dwPick.sipsinBranch})` : '—';
-    const dwSub = dwPick
-      ? (dwPick.current
-        ? `${dw.currentYear}년 만 ${dw.age}세 · ${dwPick.desc}`
-        : (dw.age < dw.items[0].ageStart ? `아직 대운 시작 전 · ${dw.startAge}세부터` : `${dw.currentYear}년 만 ${dw.age}세 · ${dwPick.desc}`))
-      : '';
+    const toneTxt = { good: '흐름이 순한 편이에요', warn: '다소 빡빡하니 무리하지 마세요', mid: '무난하게 받쳐 주는 편이에요' };
+    let dwClause = '';
+    if (dwPick) {
+      const dwHead = `${dwPick.ageStart}~${dwPick.ageEnd}세 <b>${dwPick.ganzhi}(${dwPick.sipsinStem}·${dwPick.sipsinBranch})</b>`;
+      if (dwPick.current) dwClause = `지금은 만 ${dw.age}세, ${dwHead} 대운 — ${dwPick.desc}, ${toneTxt[dwPick.tone] || toneTxt.mid}.`;
+      else if (dw.age < dw.items[0].ageStart) dwClause = `아직 대운 시작 전 — 첫 대운은 ${dwHead}, ${dwPick.desc}이에요.`;
+      else dwClause = `지금은 만 ${dw.age}세, ${dwHead} 대운 — ${dwPick.desc}.`;
+    }
+    const timing = [monthClause, dwClause].filter(Boolean);
 
+    return { nature, year, money, love, timing };
+  }
+
+  function summaryBrief(res, rd) {
+    const parts = summaryParts(res, rd);
+    const on = SUMMARY_TOPICS.filter(t => summaryOn.has(t.key)).map(t => t.key);
+    if (!on.length) return [];
+    const paras = [];
+    const p1 = on.filter(k => k !== 'timing');
+    if (p1.length) {
+      paras.push(p1.map((k, i) => (i ? (SUMMARY_LEAD[k] || '') : '') + parts[k].join(' ')).join(' '));
+    }
+    if (summaryOn.has('timing')) paras.push(parts.timing.join(' '));
+    return paras;
+  }
+
+  function summaryBadges(res, rd) {
+    const dm = rd.dayMaster, si = rd.strengthInfo, yin = rd.yongshin, y = rd.year2027;
+    const dayElem = S.STEM_ELEM[res.dayStem];
+    const signed = (si.total > 0 ? '+' : '') + si.total;
+    const b = [];
+    if (summaryOn.has('nature')) {
+      b.push(`${dm.ko}${S.ELEM_KO[dayElem]}(${dm.hanja}${S.ELEM_HANJA[dayElem]}) · ${dm.nick} · ${si.level} ${signed}점`);
+      b.push(`<span class="kw-k">용신</span> <b class="${ELEM_CLASS[yin.yong]}">${S.ELEM_HANJA[yin.yong]}</b><i>(${yin.rel.yong})</i> · <span class="kw-k">희신</span> <b class="${ELEM_CLASS[yin.hui]}">${S.ELEM_HANJA[yin.hui]}</b><i>(${yin.rel.hui})</i>`);
+    }
+    if (summaryOn.has('year')) {
+      const yTone = y.elemScore >= 0.3 ? 'good' : (y.elemScore <= -0.3 ? 'warn' : 'mid');
+      b.push(`<span class="kw-k">올해 기운</span> · <b class="kw-${yTone}">${esc(y.elemLabel)}</b>`);
+    }
+    if (summaryOn.has('money')) b.push(rd.keywords.slice(0, 2).map(k => '#' + k).join(' '));
+    if (summaryOn.has('love')) b.push(`<span class="kw-k">인연</span> · ${state.gender === 'f' ? '야망 뚜렷한 상대' : '생활 챙기는 상대'}`);
+    if (summaryOn.has('timing')) {
+      if (rd.best.length) b.push(`<span class="kw-k">좋은 달</span> ${rd.best.slice(0, 3).map(m => m.month + '월').join('·')}${rd.best.length > 3 ? ' 외' : ''}`);
+      if (rd.warn.length) b.push(`<span class="kw-k">조심할 달</span> ${rd.warn.slice(0, 5).map(m => m.month + '월').join('·')}${rd.warn.length > 5 ? '…' : ''}`);
+      const dw = rd.daewun;
+      if (dw && dw.items && dw.items.length) {
+        const cur = dw.items.find(d => d.current) || dw.items.find(d => d.ageEnd >= dw.age) || dw.items[dw.items.length - 1];
+        b.push(`<span class="kw-k">대운</span> ${cur.ageStart}~${cur.ageEnd}세 ${cur.ganzhi}(${cur.sipsinStem}·${cur.sipsinBranch})`);
+      }
+    }
+    return b;
+  }
+
+  function summaryCard(res, rd) {
+    const hourNote = res.hasHour
+      ? `시주 반영 · ${S.STEM_KO[res.pillars[0].stem]}${S.BRANCH_KO[res.pillars[0].branch]}시(${S.STEMS[res.pillars[0].stem]}${S.BRANCHES[res.pillars[0].branch]}) · 8글자 기준`
+      : '삼주 기준 · 시간 입력 시 더 정확';
     return `
     <section class="glance" id="glance" aria-label="한눈에 보는 핵심 요약">
       <div class="glance-head">
         <span class="glance-title"><i aria-hidden="true">✦</i>한눈에 보는 핵심 요약</span>
         <span class="glance-meta">丁未 · 2027</span>
       </div>
-      <div class="gl-row">
-        <span class="gl-label">일간</span>
-        <div class="gl-val">
-          <div class="gl-line"><b class="gl-main">${dayLine}</b><span class="gl-pill"><i>신강도</i> ${strengthTxt}</span></div>
-        </div>
-      </div>
-      <div class="gl-row">
-        <span class="gl-label">필요한 기운</span>
-        <div class="gl-val">
-          <div class="gl-line gl-elems">${yongHtml}</div>
-          <div class="gl-sub">개운 · ${esc(rd.lucky.tip)}</div>
-        </div>
-      </div>
-      <div class="gl-row">
-        <span class="gl-label">2027 정미년</span>
-        <div class="gl-val">
-          <div class="gl-line"><b class="gl-main">${esc(y.headline)}</b><span class="gl-pill ${yTone}">올해 기운 · ${esc(y.elemLabel)}</span></div>
-          <div class="gl-sub">${hourTag}</div>
-        </div>
-      </div>
-      <div class="gl-row">
-        <span class="gl-label">월별 흐름</span>
-        <div class="gl-val">
-          <div class="gl-mon"><span class="gl-mtag good">좋은 달</span><span>${bestTxt}</span></div>
-          <div class="gl-mon"><span class="gl-mtag warn">조심할 달</span><span>${warnTxt}</span></div>
-        </div>
-      </div>
-      <div class="gl-row">
-        <span class="gl-label">지금 대운</span>
-        <div class="gl-val">
-          <div class="gl-line"><b class="gl-main">${dwMain}</b></div>
-          <div class="gl-sub tone-${dwTone}">${dwSub}</div>
-        </div>
-      </div>
+      <div class="gl-chips" id="glChips" role="group" aria-label="한눈에 볼 항목 선택"></div>
+      <div class="gl-brief" id="glBrief"></div>
+      <div class="gl-kw" id="glKw"></div>
+      <div class="gl-foot"><span>${hourNote}</span><span class="gl-hint">칩으로 항목 선택</span></div>
     </section>`;
+  }
+
+  function updateSummary(res, rd) {
+    const chips = $('glChips'), brief = $('glBrief'), kw = $('glKw');
+    if (!chips) return;
+    const allOn = SUMMARY_TOPICS.every(t => summaryOn.has(t.key));
+    chips.innerHTML = `<button type="button" class="gl-chip gl-chip-all" data-topic="all" aria-pressed="${allOn}">전체</button>`
+      + SUMMARY_TOPICS.map(t => `<button type="button" class="gl-chip" data-topic="${t.key}" aria-pressed="${summaryOn.has(t.key)}">${t.label}</button>`).join('');
+    const paras = summaryBrief(res, rd);
+    brief.innerHTML = paras.length
+      ? paras.map(p => `<p>${p}</p>`).join('')
+      : '<p class="gl-brief-empty">보고 싶은 항목을 하나 이상 골라 주세요 — <b>전체</b>를 누르면 한 번에 다 보여요.</p>';
+    const badges = summaryBadges(res, rd);
+    kw.innerHTML = badges.length ? badges.map(x => `<span class="gl-kwitem">${x}</span>`).join('') : '';
+  }
+
+  function bindSummary(res, rd) {
+    const chips = $('glChips');
+    if (!chips) return;
+    updateSummary(res, rd);
+    chips.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-topic]');
+      if (!btn) return;
+      const k = btn.dataset.topic;
+      const allOn = SUMMARY_TOPICS.every(t => summaryOn.has(t.key));
+      if (k === 'all') summaryOn = new Set(SUMMARY_TOPICS.map(t => t.key));
+      else if (allOn) summaryOn = new Set([k]);      // 전체에서 하나 누르면 그 항목만
+      else if (summaryOn.has(k)) summaryOn.delete(k);
+      else summaryOn.add(k);
+      updateSummary(res, rd);
+    });
   }
 
   function renderAll(res, rd, input) {

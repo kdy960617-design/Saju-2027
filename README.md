@@ -4,7 +4,7 @@
 결제·로그인·서버가 없습니다. 정적 파일만으로 동작하며, 입력값은 브라우저 밖으로 나가지 않습니다.
 
 - 진입점: `index.html`
-- 결과 최상단: **한눈에 보는 핵심 요약 카드**(`summary-bar` 바로 아래) — 일간·신강도 / 필요한 기운(용신·희신)·개운 / 2027 정미년 총운·올해 기운 유불리·시주 반영 여부 / 좋은 달·조심할 달 / 지금 대운
+- 결과 최상단: **한눈에 보는 핵심 요약 카드**(`summary-bar` 바로 아래) — 항목 선택 칩(`전체` `기질·용신` `2027 총운` `재물·일` `연애·관계` `월별·대운`)으로 고른 항목만, 도사가 섞어 말하듯 풀어 주는 1~2문단 브리핑 + 핵심 수치 배지(일간·신강도·용신·희신·올해 유불리·좋은/조심할 달·지금 대운)
 - 대상 화면: 390×844 (iPhone 기준), 320~430px 대응
 - 공유: 결과 이미지(PNG 1080×1620) 저장 + 결과 링크 복사(링크를 열면 같은 풀이가 바로 복원됨)
 - 재방문: 마지막 입력값을 브라우저(localStorage)에 저장해 다음 방문 때 폼에 미리 채워 둠
@@ -111,7 +111,7 @@ apps/saju-2027/
 | 신살 규칙 추가 | `assets/saju.js` `shenshaOf()` + `assets/content.js` `SHENSHA_DESC` |
 | 색·타이포 | `assets/style.css` 상단 `:root` 변수 |
 | 공유 이미지 레이아웃 | `assets/app.js` `drawShareImage()` |
-| 최상단 요약 카드 | `assets/app.js` `summaryCard()` + `assets/style.css` `.glance` |
+| 최상단 요약 카드 | `assets/app.js` `summaryCard()`·`summaryParts()`·`bindSummary()` + `assets/style.css` `.glance` |
 | 절기·음력 데이터 갱신 | `work/saju2027/gen_tables.py` 재실행 → `emit_data.py` |
 | 유료 리포트 붙이기 | `assets/app.js` `renderAll()` 끝에 CTA 섹션 추가 (현재 없음) |
 | 재방문 프리필 끄기 | `assets/app.js` `applySaved()` 호출부 삭제 |
