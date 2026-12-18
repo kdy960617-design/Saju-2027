@@ -176,15 +176,37 @@ window.Content = (function () {
 
   const REL_KIND_KO = { '비겁': '비겁(比劫)', '인성': '인성(印星)', '식상': '식상(食傷)', '재성': '재성(財星)', '관성': '관성(官星)' };
 
+  // ---------- 쉬운 말 사전 (한자·명리 용어를 몰라도 바로 읽히게) ----------
+  const SIPSIN_EASY = {
+    '비견': '내 힘·자립', '겁재': '경쟁·결단', '식신': '만들기·꾸준함', '상관': '표현·재주',
+    '편재': '큰돈·기회', '정재': '고정수입', '편관': '책임·압박', '정관': '자리·신뢰',
+    '편인': '공부·전문성', '정인': '배움·기반'
+  };
+  const STAGE_EASY = {
+    '장생': '새 출발', '목욕': '변화·호기심', '관대': '자리 갖춤', '건록': '제몫 버는 때',
+    '제왕': '기세 정점', '쇠': '내실 다짐', '병': '쉬어 가기', '사': '한 장 마무리',
+    '묘': '모아 남기기', '절': '전환점', '태': '새싹', '양': '키워 내기'
+  };
+  const REL_EASY = { '합': '시너지', '충': '부딪힘', '형': '예민함', '해': '예민함', '파': '어긋남', '비화': '겹침' };
+  const REL_KIND_EASY = { '비겁': '내 편·동료', '인성': '배움·윗사람', '식상': '표현·재주', '재성': '돈·실속', '관성': '책임·자리' };
+  const LEVEL_EASY = ['아주 약함', '약함', '조금 약함', '균형', '조금 강함', '강함', '매우 강함'];
+  const LEVEL_EASY_LONG = ['혼자 끄는 힘 거의 없음', '혼자 끄는 힘 약함', '혼자 끄는 힘 조금 약함', '혼자 끄는 힘 딱 균형', '혼자 끄는 힘 조금 강함', '혼자 끄는 힘 강함', '혼자 끄는 힘 매우 강함'];
+  const SHENSHA_EASY = {
+    '천을귀인': '도와주는 귀인', '문창귀인': '글·공부 재주', '역마살': '이동·활동의 별', '도화살': '인기·매력의 별',
+    '화개살': '혼자 파고드는 재주', '겁살': '돌발변수 대처', '망신살': '유명세의 별', '장성살': '리더의 별',
+    '재살': '조심·확인의 별', '양인살': '칼 같은 결단', '홍염살': '시선을 끄는 매력', '괴강살': '강한 카리스마', '공망': '비어 있는 자리'
+  };
+  const PILLAR_EASY = { '년': '태어난 해 자리', '월': '태어난 달 자리', '일': '태어난 날 자리', '시': '태어난 시간 자리' };
+
   // ---------- 신강/신약 7단계 ----------
   const STRENGTH_TEXT = {
-    '극신약': '일간이 의지할 뿌리를 거의 얻지 못해 주변 기운에 크게 휩쓸리기 쉬운 구조입니다. 내 힘만으로 밀기보다 배움·사람·제도에 기대어 천천히 채워 가는 쪽이 오래 갑니다.',
-    '신약': '일간의 힘이 기준보다 약한 구조입니다. 혼자 다 짊어지면 금방 지치니 인성(배움·문서·윗사람)과 비겁(동료·동업)의 도움을 적극적으로 빌리는 편이 이득입니다.',
-    '중화신약': '중화에 가깝지만 약한 쪽으로 기운 구조입니다. 과한 승부보다 실속을 챙기고, 기운을 돋워 주는 쪽(배움·사람·색·방향)을 가까이 두면 균형이 잡힙니다.',
-    '중화': '치우침 없이 균형이 잡힌 구조입니다. 어느 한쪽에 치우치지 않고 들어오는 기운에 맞춰 유연하게 쓰는 것이 가장 큰 강점입니다.',
-    '중화신강': '중화에 가깝지만 강한 쪽으로 기운 구조입니다. 기운이 넘치기 시작하니 배우기만 하기보다 밖으로 꺼내 쓰고(식상) 책임을 지우면(관성) 재능이 됩니다.',
-    '신강': '일간의 기운이 기준보다 강한 구조입니다. 힘이 넘치는 편이라 밖으로 쓰면 재능이 되고, 안으로만 쌓으면 고집이 됩니다.',
-    '태왕': '일간의 기운이 넘쳐 주변을 누르는 구조입니다. 하려는 힘은 강하지만 스스로를 꺾을 장치(관성·식상)가 없으면 몸과 관계가 먼저 지칩니다.'
+    '극신약': '타고난 중심이 기댈 뿌리를 거의 얻지 못해 주변 기운에 크게 휩쓸리기 쉬운 사주예요. 내 힘만으로 밀기보다 배움·사람·제도에 기대어 천천히 채워 가는 쪽이 오래 갑니다.',
+    '신약': '타고난 중심의 힘이 기준보다 약한 사주예요. 혼자 다 짊어지면 금방 지치니 배움·문서·윗사람 같은 든든한 도움과 동료·친구의 힘을 적극적으로 빌리는 편이 이득입니다.',
+    '중화신약': '균형에 가깝지만 약한 쪽으로 기운 사주예요. 과한 승부보다 실속을 챙기고, 기운을 돋워 주는 쪽(배움·사람·색·방향)을 가까이 두면 균형이 잡힙니다.',
+    '중화': '치우침 없이 균형이 잡힌 사주예요. 어느 한쪽에 치우치지 않고 들어오는 기운에 맞춰 유연하게 쓰는 것이 가장 큰 강점입니다.',
+    '중화신강': '균형에 가깝지만 강한 쪽으로 기운 사주예요. 기운이 넘치기 시작하니 배우기만 하기보다 밖으로 꺼내 쓰고 책임을 맡으면 재능이 됩니다.',
+    '신강': '타고난 중심의 기운이 기준보다 강한 사주예요. 힘이 넘치는 편이라 밖으로 쓰면 재능이 되고, 안으로만 쌓으면 고집이 됩니다.',
+    '태왕': '타고난 중심의 기운이 넘쳐 주변을 누르는 사주예요. 하려는 힘은 강하지만 스스로를 꺾을 장치(책임·표현)가 없으면 몸과 관계가 먼저 지칩니다.'
   };
   const STRONG_TAIL = '타고난 힘이 강한 편이라 올해는 "버티기"보다 "내놓기"가 답입니다. 만든 것, 말한 것, 시작한 것을 밖으로 꺼낼수록 운이 따라옵니다.';
   const WEAK_TAIL = '타고난 힘이 아주 강한 편은 아니어서 혼자 다 짊어지면 금방 지칩니다. 배우고 도움받고 함께 하는 쪽으로 기울일 때 결과가 커집니다.';
@@ -228,18 +250,18 @@ window.Content = (function () {
   };
 
   const STAGE_TEXT = {
-    '장생': '장생(長生) — 새로 시작하는 기운이 있어 말년에도 배움·취미를 새로 꺼내기 좋은 자리입니다.',
-    '목욕': '목욕(沐浴) — 호기심과 변화의 자리. 말년에도 사람·취향이 젊게 유지되지만 충동적 지출은 조심하세요.',
-    '관대': '관대(冠帶) — 사회적 자리를 갖추는 기운. 말년에 예전 경력이 다시 예우받는 자리입니다.',
-    '건록': '건록(建祿) — 내 힘으로 제 몫을 버는 안정의 자리. 말년의 소득·생활 기반이 탄탄합니다.',
-    '제왕': '제왕(帝旺) — 기세가 정점에 닿는 자리. 말년에도 밀어붙이는 힘이 세니 건강 관리가 관건입니다.',
-    '쇠': '쇠(衰) — 속도보다 내실을 챙기는 자리. 말년에는 크기보다 결을 다듬을 때 만족이 큽니다.',
-    '병': '병(病) — 쉬어 가는 자리. 말년에는 일의 양을 줄이고 체력·건강 관리가 곧 복입니다.',
-    '사': '사(死) — 한 장을 끝맺는 자리. 말년에는 오래된 일을 정리하고 남길 것에 집중할 때 빛납니다.',
-    '묘': '묘(墓) — 보관·유산의 자리. 말년에는 재물·기록을 모아 남기는 쪽으로 운이 작용합니다.',
-    '절': '절(絶) — 끊고 새로 시작하는 자리. 말년에도 낯선 것에 도전하는 유연함이 생깁니다.',
-    '태': '태(胎) — 싹이 트는 자리. 말년에 시작한 일이 다음 세대·새 채널로 이어지기 좋습니다.',
-    '양': '양(養) — 길러 내는 자리. 말년에는 사람·자산을 키워 돌보는 역할에서 복이 붙습니다.'
+    '장생': '새로 시작하는 기운이 있어 말년에도 배움·취미를 새로 꺼내기 좋은 자리예요.',
+    '목욕': '호기심과 변화의 자리예요. 말년에도 사람·취향이 젊게 유지되지만 충동적 지출은 조심하세요.',
+    '관대': '사회적 자리를 갖추는 기운이에요. 말년에 예전 경력이 다시 예우받는 자리입니다.',
+    '건록': '내 힘으로 제 몫을 버는 안정의 자리예요. 말년의 소득·생활 기반이 탄탄합니다.',
+    '제왕': '기세가 정점에 닿는 자리예요. 말년에도 밀어붙이는 힘이 세니 건강 관리가 관건입니다.',
+    '쇠': '속도보다 내실을 챙기는 자리예요. 말년에는 크기보다 결을 다듬을 때 만족이 큽니다.',
+    '병': '쉬어 가는 자리예요. 말년에는 일의 양을 줄이고 체력·건강 관리가 곧 복입니다.',
+    '사': '한 장을 끝맺는 자리예요. 말년에는 오래된 일을 정리하고 남길 것에 집중할 때 빛납니다.',
+    '묘': '보관·유산의 자리예요. 말년에는 재물·기록을 모아 남기는 쪽으로 운이 작용합니다.',
+    '절': '끊고 새로 시작하는 자리예요. 말년에도 낯선 것에 도전하는 유연함이 생깁니다.',
+    '태': '싹이 트는 자리예요. 말년에 시작한 일이 다음 세대·새 채널로 이어지기 좋습니다.',
+    '양': '길러 내는 자리예요. 말년에는 사람·자산을 키워 돌보는 역할에서 복이 붙습니다.'
   };
 
   // ---------- 신살 & 귀인 풀이 ----------
@@ -283,6 +305,7 @@ window.Content = (function () {
   function yearRelations(res) {
     const out = [];
     const YS = 3, YB = 7; // 丁未
+    const where = (label) => PILLAR_EASY[label] || (label + ' 자리');
     for (const p of res.pillars) {          // 순서: 시, 일, 월, 년 (시는 모르면 null)
       if (!p) continue;
       const mean = PILLAR_MEANING[p.label];
@@ -290,19 +313,19 @@ window.Content = (function () {
       if (sr === '합') {
         out.push({
           pillar: p.label, kind: '합', axis: '천간',
-          title: `${p.label}간 ${S.STEMS[p.stem]} · 丁壬合`,
-          text: `${p.label}주 천간 ${S.STEMS[p.stem]}과 2027 丁이 합(丁壬合)을 이룹니다. ${mean} 쪽에서 사람·기회와 손잡으면 힘이 붙는 해입니다.`
+          title: `${where(p.label)} · 시너지(합)`,
+          text: `${where(p.label)}의 기운이 2027년 기운과 잘 손잡아요(합). ${mean} 쪽에서 사람·기회와 손잡으면 힘이 붙는 해입니다.`
         });
       } else if (sr === '충') {
         out.push({
           pillar: p.label, kind: '충', axis: '천간',
-          title: `${p.label}간 ${S.STEMS[p.stem]} · 丁癸冲`,
-          text: `${p.label}주 천간 ${S.STEMS[p.stem]}과 2027 丁이 충(丁癸冲)을 이룹니다. ${mean} 쪽 일정·관계에 들쭉날쭉한 변화가 생기기 쉬우니 큰 결정은 확인을 거쳐 내리세요.`
+          title: `${where(p.label)} · 부딪힘(충)`,
+          text: `${where(p.label)}의 기운이 2027년 기운과 부딪혀요(충). ${mean} 쪽 일정·관계에 들쭉날쭉한 변화가 생기기 쉬우니 큰 결정은 확인을 거쳐 내리세요.`
         });
       }
       const br = S.branchRelation(p.branch, YB);
       if (br) {
-        const label = { '합': '六合', '충': '沖', '형': '刑', '해': '害', '파': '破', '비화': '伏吟' }[br];
+        const label = REL_EASY[br] + '(' + br + ')';
         const tail = {
           '합': `${mean} 쪽에서 인연·협력이 붙고 일이 부드럽게 풀립니다.`,
           '충': `${mean} 쪽에 변동·이동·재편이 생기기 쉬우니 서두르지 말고 확인하며 가세요.`,
@@ -313,8 +336,8 @@ window.Content = (function () {
         }[br];
         out.push({
           pillar: p.label, kind: br, axis: '지지',
-          title: `${p.label}지 ${S.BRANCHES[p.branch]} · ${label}`,
-          text: `2027 未와 ${p.label}지 ${S.BRANCHES[p.branch]}(${S.BRANCH_KO[p.branch]})가 ${label} — ${tail}`
+          title: `${where(p.label)} · ${label}`,
+          text: `2027년 기운과 ${where(p.label)}가 ${label} — ${tail}`
         });
       }
     }
@@ -324,41 +347,41 @@ window.Content = (function () {
   function relationSummary(rels) {
     const has = (k) => rels.some(r => r.kind === k);
     const friction = has('형') || has('해') || has('파');
-    if (has('충') && (has('합') || friction)) return '올해는 충(沖)·합(合)이 함께 걸려 일이 크게 움직이는 자리와 안정되는 자리가 갈립니다. 그 자리를 가려 움직이세요.';
-    if (has('충')) return '올해는 충(沖)이 걸린 자리가 있어 그 자리의 이동·변동이 생기기 쉬우니, 준비되면 움직이고 아니면 버티는 판단이 중요합니다.';
-    if (has('합') && friction) return '올해는 합(合)이 붙는 자리가 있는가 하면 형·해가 걸린 자리도 있어, 사람을 가려서 가까이하는 것이 중요합니다.';
-    if (has('합')) return '올해는 합(合)이 붙는 자리가 있어 인연과 협력으로 풀리는 쪽이 있습니다.';
-    if (friction) return '올해는 형·해가 걸린 자리가 있어 사소한 마찰과 오해를 조심해야 합니다.';
-    if (has('비화')) return '올해는 원국과 같은 글자(伏吟)가 겹치는 자리가 있어 그 자리의 일이 두 배로 부각됩니다.';
-    return '2027 丁未와 원국 지지 사이에 강하게 부딪히는 충은 없어 비교적 무난하게 흐릅니다.';
+    if (has('충') && (has('합') || friction)) return '올해는 부딪히는 자리와 잘 맞는 자리가 함께 있어 일이 크게 움직이는 곳과 안정되는 곳이 갈립니다. 그 자리를 가려 움직이세요.';
+    if (has('충')) return '올해는 부딪히는 자리가 있어 그 자리의 이동·변동이 생기기 쉬우니, 준비되면 움직이고 아니면 버티는 판단이 중요합니다.';
+    if (has('합') && friction) return '올해는 잘 맞는 자리가 있는가 하면 예민하게 스치는 자리도 있어 사람을 가려서 가까이하는 것이 중요합니다.';
+    if (has('합')) return '올해는 잘 맞는 자리가 있어 인연과 협력으로 풀리는 쪽이 있습니다.';
+    if (friction) return '올해는 예민하게 스치는 자리가 있어 사소한 마찰과 오해를 조심해야 합니다.';
+    if (has('비화')) return '올해는 내 사주와 같은 글자가 겹치는 자리가 있어 그 자리의 일이 두 배로 부각됩니다.';
+    return '2027년 기운과 내 사주 사이에 강하게 부딪히는 곳은 없어 비교적 무난하게 흐릅니다.';
   }
 
   // ---------- 시주 2027 작용 ----------
   function timeYear2027(tp, yin) {
     const lines = [];
     const sr = S.stemRelation(tp.stem, 3);
-    if (sr === '합') lines.push(`2027 丁과 시주 천간 ${S.STEMS[tp.stem]}(${S.STEM_KO[tp.stem]})이 丁壬合 — 오후·저녁 시간대와 미래·부업 라인에서 인연과 기회가 맞물립니다.`);
-    else if (sr === '충') lines.push(`2027 丁과 시주 천간 ${S.STEMS[tp.stem]}(${S.STEM_KO[tp.stem]})이 丁癸冲 — 저녁·밤 시간대, 미래 계획·노후 자금 쪽에 변동수가 생기기 쉬우니 큰 결정은 하루 묵혀 두세요.`);
-    else lines.push(`2027 丁과 시주 천간 ${S.STEMS[tp.stem]}(${S.STEM_KO[tp.stem]}) 사이에 직접적인 합·충은 없어 담담한 흐름입니다.`);
+    if (sr === '합') lines.push('2027년 기운과 태어난 시간의 기운이 잘 손잡아요(시너지) — 오후·저녁 시간대와 미래·부업 라인에서 인연과 기회가 맞물립니다.');
+    else if (sr === '충') lines.push('2027년 기운과 태어난 시간의 기운이 부딪혀요(부딪힘) — 저녁·밤 시간대, 미래 계획·노후 자금 쪽에 변동수가 생기기 쉬우니 큰 결정은 하루 묵혀 두세요.');
+    else lines.push('2027년 기운과 태어난 시간의 기운 사이에 직접적인 부딪힘이 없어 담담한 흐름입니다.');
 
     const br = S.branchRelation(tp.branch, 7);
-    if (br === '합') lines.push(`2027 未와 시지 ${S.BRANCHES[tp.branch]}(${S.BRANCH_KO[tp.branch]})가 午未 육합 — 시주가 가리키는 미래·부업 영역에 좋은 인연이 붙고 일이 부드럽게 풀립니다.`);
-    else if (br === '충') lines.push(`2027 未와 시지 ${S.BRANCHES[tp.branch]}(${S.BRANCH_KO[tp.branch]})가 丑未 충 — 미래·부업 라인에 변동·이동이 생기기 쉬우니 작은 시험부터 해 보세요.`);
-    else if (br === '형') lines.push(`2027 未와 시지 ${S.BRANCHES[tp.branch]}(${S.BRANCH_KO[tp.branch]})가 형 — 관계의 신경전·마음의 소음이 생기는 자리니 말을 한 번 더 다듬으세요.`);
-    else if (br === '해') lines.push(`2027 未와 시지 ${S.BRANCHES[tp.branch]}(${S.BRANCH_KO[tp.branch]})가 해 — 미래 계획 쪽에 사소한 오해·뒷말이 생기기 쉬우니 기록으로 남겨 두세요.`);
-    else if (br === '파') lines.push(`2027 未와 시지 ${S.BRANCHES[tp.branch]}(${S.BRANCH_KO[tp.branch]})가 파 — 계획이 틀어지기 쉬운 자리라 일정에 여유를 두세요.`);
-    else if (br === '비화') lines.push(`2027 未와 시지가 같은 未(伏吟) — 시주 영역(미래·자녀·부업)의 일이 두 배로 부각되는 해입니다.`);
-    else lines.push(`2027 未와 시지 ${S.BRANCHES[tp.branch]}(${S.BRANCH_KO[tp.branch]}) 사이에는 직접적인 합·충이 없어 잔잔한 흐름입니다.`);
+    if (br === '합') lines.push('2027년 기운과 태어난 시간 자리가 시너지(합) — 미래·부업 영역에 좋은 인연이 붙고 일이 부드럽게 풀립니다.');
+    else if (br === '충') lines.push('2027년 기운과 태어난 시간 자리가 부딪힘(충) — 미래·부업 라인에 변동·이동이 생기기 쉬우니 작은 시험부터 해 보세요.');
+    else if (br === '형') lines.push('2027년 기운과 태어난 시간 자리가 예민함(형) — 관계의 신경전·마음의 소음이 생기는 자리니 말을 한 번 더 다듬으세요.');
+    else if (br === '해') lines.push('2027년 기운과 태어난 시간 자리가 예민함(해) — 미래 계획 쪽에 사소한 오해·뒷말이 생기기 쉬우니 기록으로 남겨 두세요.');
+    else if (br === '파') lines.push('2027년 기운과 태어난 시간 자리가 어긋남(파) — 계획이 틀어지기 쉬운 자리라 일정에 여유를 두세요.');
+    else if (br === '비화') lines.push('2027년 기운과 태어난 시간 자리가 겹침(복음) — 미래·자녀·부업 영역의 일이 두 배로 부각되는 해입니다.');
+    else lines.push('2027년 기운과 태어난 시간 자리 사이에는 직접적인 부딪힘이 없어 잔잔한 흐름입니다.');
 
-    lines.push(`시주의 12운성은 ${tp.stage}(${S.TWELVE_HANJA[tp.stageIdx]}) — ${STAGE_TEXT[tp.stage].split('— ')[1]}`);
+    lines.push(`태어난 시간의 기운 단계는 ‘${STAGE_EASY[tp.stage]}(${tp.stage})’. ${STAGE_TEXT[tp.stage]}`);
 
-    // 시주 오행이 내 용신·기신 중 어느 쪽인지
+    // 태어난 시간의 기운이 내게 도움 되는 쪽인지
     const sf = yin.favor[S.STEM_ELEM[tp.stem]], bf = yin.favor[S.BRANCH_ELEM[tp.branch]];
-    const ee = (x) => S.ELEM_KO[x] + '(' + S.ELEM_HANJA[x] + ')';
-    const pair = `${ee(S.STEM_ELEM[tp.stem])}·${ee(S.BRANCH_ELEM[tp.branch])}`;
-    if (sf >= 1 || bf >= 1) lines.push(`시주의 ${pair} 기운은 내 용신·희신에 닿아, 생시 전후 시간대(이 시간대)에 중요한 일정·결정을 잡으면 힘이 실리는 해입니다.`);
-    else if (sf + bf <= -1.2) lines.push(`시주의 ${pair} 기운은 내게 부담스러운 쪽이라, 이 시간대에 무리한 일정을 몰아넣지 않고 회복·정리에 쓰는 편이 좋습니다.`);
-    else lines.push(`시주의 ${pair} 기운은 내게 반반이라, 이 시간대는 작은 일을 꾸준히 처리하는 데 쓰면 무난합니다.`);
+    const ee = (x) => ELEM[x].name + '(' + ELEM[x].hanja + ')';
+    const pair = [...new Set([S.STEM_ELEM[tp.stem], S.BRANCH_ELEM[tp.branch]])].map(ee).join('·');
+    if (sf >= 1 || bf >= 1) lines.push(`태어난 시간의 ${pair} 기운은 내게 도움 되는 기운에 닿아, 이 시간대에 중요한 일정·결정을 잡으면 힘이 실리는 해입니다.`);
+    else if (sf + bf <= -1.2) lines.push(`태어난 시간의 ${pair} 기운은 내게 조심할 기운 쪽이라, 이 시간대에 무리한 일정을 몰아넣지 않고 회복·정리에 쓰는 편이 좋습니다.`);
+    else lines.push(`태어난 시간의 ${pair} 기운은 내게 반반이라, 이 시간대는 작은 일을 꾸준히 처리하는 데 쓰면 무난합니다.`);
     return lines;
   }
 
@@ -391,23 +414,23 @@ window.Content = (function () {
     // 2027 火·土 유불리 (용신 기준)
     const fFire = yin.favor[1], fEarth = yin.favor[2];
     const elemScore = Math.round((fFire + fEarth) * 100) / 100;
-    const yongK = ELEM[yin.yong].ko + '(' + ELEM[yin.yong].hanja + ')';
+    const yongK = ELEM[yin.yong].name + '(' + ELEM[yin.yong].hanja + ')';
     let elemLabel, elemVerdict;
     if (elemScore >= 1.2) {
       elemLabel = '매우 우호적';
-      elemVerdict = `2027년의 火·土 기운이 내 용신 ${yongK} 쪽을 북돋는 해입니다. 밀어붙인 만큼 결과가 남는 쪽이니 기회가 보이면 과감하게 잡으세요.`;
+      elemVerdict = `2027년의 불·흙 기운이 내 사주를 든든히 북돋아 주는 해예요. 밀어붙인 만큼 결과가 남는 쪽이니 기회가 보이면 과감하게 잡으세요.`;
     } else if (elemScore >= 0.3) {
       elemLabel = '우호적';
-      elemVerdict = `2027년의 火·土 기운이 내 사주에 순한 편입니다. 큰 흐름은 무난하니 준비해 둔 일을 하나씩 꺼내면 됩니다.`;
+      elemVerdict = `2027년의 불·흙 기운이 내 사주에 순한 편이에요. 큰 흐름은 무난하니 준비해 둔 일을 하나씩 꺼내면 됩니다.`;
     } else if (elemScore > -0.3) {
       elemLabel = '반반';
-      elemVerdict = `2027년의 火·土 기운은 내게 반반입니다. 들어오는 만큼 나가기도 하니 쓰는 곳을 좁혀 집중하는 쪽이 남습니다.`;
+      elemVerdict = `2027년의 불·흙 기운은 내게 반반이에요. 들어오는 만큼 나가기도 하니 쓰는 곳을 좁혀 집중하는 쪽이 남습니다.`;
     } else if (elemScore > -1.25) {
       elemLabel = '다소 부담';
-      elemVerdict = `2027년의 火·土 기운이 내 사주에는 다소 부담(기신·구신 쪽)으로 작용합니다. 속도를 늦추고 지키는 쪽에 무게를 두세요.`;
+      elemVerdict = `2027년의 불·흙 기운이 내 사주에는 조금 부담스러운 쪽으로 작용해요. 속도를 늦추고 지키는 쪽에 무게를 두세요.`;
     } else {
       elemLabel = '부담 큼';
-      elemVerdict = `2027년의 火·土 기운이 내 용신 ${yongK}에 힘이 되지 않아 부담이 큰 해입니다. 확장보다 관리·건강·내실이 우선입니다.`;
+      elemVerdict = `2027년의 불·흙 기운이 내게 힘이 되지 않아 부담이 큰 해예요. 확장보다 관리·건강·내실이 우선입니다.`;
     }
 
     // 2027년과 원국 관계
@@ -424,7 +447,7 @@ window.Content = (function () {
       const ms = S.sipsinName(res.dayStem, mStemIdx);
       let score = yin.favor[mElemS] * 0.7 + yin.favor[mElemB] * 1.0;
       const relDay = S.branchRelation(res.dayBranch, mBranchIdx);
-      let relTxt = { '합': '일지와 육합 — 흐름이 부드럽다', '충': '일지와 충 — 이동·변동 주의', '형': '일지와 형 — 신경전 주의', '해': '일지와 해 — 오해·뒷말 주의', '파': '일지와 파 — 약속 어긋남 주의', '비화': '일지와 같은 글자 — 내 자리 일이 부각' }[relDay] || '';
+      let relTxt = { '합': '태어난 날 자리와 시너지 — 흐름이 부드러워요', '충': '태어난 날 자리와 부딪힘 — 이동·변동 주의', '형': '태어난 날 자리와 예민함 — 신경전 주의', '해': '태어난 날 자리와 예민함 — 오해·뒷말 주의', '파': '태어난 날 자리와 어긋남 — 약속 어긋남 주의', '비화': '태어난 날 자리와 겹침 — 내 자리 일이 부각' }[relDay] || '';
       if (relDay === '합') score += 0.45;
       else if (relDay === '충') score -= 0.6;
       else if (relDay === '형') score -= 0.35;
@@ -435,15 +458,15 @@ window.Content = (function () {
       if (res.hasHour) {
         const hb = res.pillars[0].branch;
         relTime = S.branchRelation(hb, mBranchIdx);
-        if (relTime === '합') { score += 0.25; relTxt = (relTxt ? relTxt + ' · ' : '') + '시지와 육합'; }
-        else if (relTime === '충') { score -= 0.35; relTxt = (relTxt ? relTxt + ' · ' : '') + '시지와 충 — 변동 주의'; }
-        else if (relTime === '형') { score -= 0.2; relTxt = (relTxt ? relTxt + ' · ' : '') + '시지와 형'; }
-        else if (relTime === '해') { score -= 0.15; relTxt = (relTxt ? relTxt + ' · ' : '') + '시지와 해'; }
+        if (relTime === '합') { score += 0.25; relTxt = (relTxt ? relTxt + ' · ' : '') + '태어난 시간 자리와 시너지'; }
+        else if (relTime === '충') { score -= 0.35; relTxt = (relTxt ? relTxt + ' · ' : '') + '태어난 시간 자리와 부딪힘 — 변동 주의'; }
+        else if (relTime === '형') { score -= 0.2; relTxt = (relTxt ? relTxt + ' · ' : '') + '태어난 시간 자리와 예민함'; }
+        else if (relTime === '해') { score -= 0.15; relTxt = (relTxt ? relTxt + ' · ' : '') + '태어난 시간 자리와 예민함'; }
       }
       score += scoreOf(ms, strong) * 0.25;
 
-      const elemTag = (yin.favor[mElemB] >= 1) ? '용신·희신 기운이 들어오는 달'
-        : (yin.favor[mElemB] <= -1) ? '기신 기운이 들어오는 달, 지출·과로 주의'
+      const elemTag = (yin.favor[mElemB] >= 1) ? '도움 되는 기운이 들어오는 달'
+        : (yin.favor[mElemB] <= -1) ? '조심할 기운이 드는 달 — 지출·과로 주의'
         : (yin.favor[mElemB] > 0) ? '순한 기운이 받쳐 주는 달'
         : (yin.favor[mElemB] < 0) ? '부담이 조금 실리는 달' : '무난한 달';
 
@@ -475,24 +498,24 @@ window.Content = (function () {
 
     // 신강/신약 서술
     const dayLabel = `${dm.ko}${S.ELEM_KO[S.STEM_ELEM[res.dayStem]]}(${dm.hanja}${S.ELEM_HANJA[S.STEM_ELEM[res.dayStem]]})`;
-    const strengthText = `${dayLabel} 일간이 ${level}(${S.STRENGTH_LEVELS[si.idx].hanja}) 판정 — 득령·득지·득시·득세 점수 ${si.total > 0 ? '+' : ''}${si.total} / ${si.max} (지수 ${si.ratio > 0 ? '+' : ''}${mi(si.ratio * 100)}%). ${STRENGTH_TEXT[level]}`;
+    const strengthText = `타고난 중심은 ${dm.nick} 기운, ${dayLabel} — 내 기운 세기는 ‘${LEVEL_EASY_LONG[si.idx]}’(${level})예요. 점수 ${si.total > 0 ? '+' : ''}${si.total} / ${si.max}. ${STRENGTH_TEXT[level]}`;
     const strengthTail = strong ? STRONG_TAIL : (weak ? WEAK_TAIL : MID_TAIL);
 
     // 용신 서술
-    const yongText = `용신(用神)은 ${ELEM[yin.yong].ko}(${ELEM[yin.yong].hanja}·${REL_KIND_KO[yin.rel.yong]}), 희신(喜神)은 ${ELEM[yin.hui].ko}(${ELEM[yin.hui].hanja}·${REL_KIND_KO[yin.rel.hui]})입니다. `
+    const yongText = `내게 도움 되는 기운은 ${ELEM[yin.yong].name}(${ELEM[yin.yong].hanja}·${REL_KIND_EASY[yin.rel.yong]}), 힘을 보태는 기운은 ${ELEM[yin.hui].name}(${ELEM[yin.hui].hanja}·${REL_KIND_EASY[yin.rel.hui]})이에요. `
       + (weak
-        ? `일간이 약한 편이라 나를 생(生)하고 힘을 실어 주는 쪽이 약이 됩니다. 반대로 ${ELEM[yin.gi].ko}(${REL_KIND_KO[yin.rel.gi]})·${ELEM[yin.gu].ko}(${REL_KIND_KO[yin.rel.gu]})은 기운을 더 누르므로 올해는 욕심내기보다 채우는 쪽이 답입니다.`
+        ? `타고난 기운이 약한 편이라 나를 살려 주고 힘을 실어 주는 쪽이 약이 돼요. 반대로 ${ELEM[yin.gi].name}(${REL_KIND_EASY[yin.rel.gi]})·${ELEM[yin.gu].name}(${REL_KIND_EASY[yin.rel.gu]}) 쪽은 기운을 더 누르니 올해는 욕심내기보다 채우는 쪽이 답이에요.`
         : strong
-          ? `일간이 강한 편이라 힘을 밖으로 소모하거나 눌러 주는 쪽이 약이 됩니다. 반대로 ${ELEM[yin.gi].ko}(${REL_KIND_KO[yin.rel.gi]})·${ELEM[yin.gu].ko}(${REL_KIND_KO[yin.rel.gu]})은 넘치는 기운을 더 키우니 덜어 내는 쪽이 좋습니다.`
-          : `치우침 없는 중화라 계절 기후(조후)에 맞춰 가장 필요한 기운을 용신으로 잡았습니다. ${ELEM[yin.gi].ko}(${REL_KIND_KO[yin.rel.gi]}) 쪽이 과해지지 않게만 관리하면 됩니다.`);
+          ? `타고난 기운이 강한 편이라 넘치는 힘을 밖으로 쓰거나 눌러 주는 쪽이 약이 돼요. 반대로 ${ELEM[yin.gi].name}(${REL_KIND_EASY[yin.rel.gi]})·${ELEM[yin.gu].name}(${REL_KIND_EASY[yin.rel.gu]}) 쪽은 넘치는 기운을 더 키우니 덜어 내는 게 좋아요.`
+          : `치우침 없는 균형이라 계절 기후에 맞춰 가장 필요한 기운을 도움 되는 기운으로 잡았어요. ${ELEM[yin.gi].name}(${REL_KIND_EASY[yin.rel.gi]}) 쪽이 과해지지 않게만 관리하면 됩니다.`);
 
     const monthB = res.monthBranch;
     const season = [2, 3, 4].includes(monthB) ? '봄' : [5, 6, 7].includes(monthB) ? '여름' : [8, 9, 10].includes(monthB) ? '가을' : '겨울';
-    const johuNote = `${season}(${S.BRANCHES[monthB]}월) 출생 — `
-      + (season === '여름' ? '사주가 뜨거워지기 쉬워 水(水)로 식히는 기운이 늘 도움이 됩니다.'
-        : season === '겨울' ? '사주가 차가워지기 쉬워 火(火)로 데우는 기운이 늘 도움이 됩니다.'
-          : season === '봄' ? '木 기운이 왕성한 계절이라 金(金)으로 다듬는 기운이 균형을 잡아 줍니다.'
-            : '金 기운이 왕성한 계절이라 火(火)로 결을 풀어 주는 기운이 균형을 잡아 줍니다.');
+    const johuNote = `${season} 태생 — `
+      + (season === '여름' ? '사주가 뜨거워지기 쉬워 물(水) 기운으로 식히면 늘 도움이 돼요.'
+        : season === '겨울' ? '사주가 차가워지기 쉬워 불(火) 기운으로 데우면 늘 도움이 돼요.'
+          : season === '봄' ? '나무(木) 기운이 왕성한 계절이라 쇠(金) 기운으로 다듬으면 균형이 잡혀요.'
+            : '쇠(金) 기운이 왕성한 계절이라 불(火) 기운으로 결을 풀면 균형이 잡혀요.');
 
     // 시주 전용 해석
     let timeReading = null;
@@ -503,49 +526,49 @@ window.Content = (function () {
         stemSipsin: tp.stemSipsin, branchSipsin: tp.branchSipsin,
         stage: tp.stage, stageHanja: S.TWELVE_HANJA[tp.stageIdx],
         stemElem: S.ELEM_KO[S.STEM_ELEM[tp.stem]], branchElem: S.ELEM_KO[S.BRANCH_ELEM[tp.branch]],
-        hiddenText: tp.hidden.map(h => `${h.hanja}(${h.sipsin}${h.main ? '·본기' : ''})`).join(' · '),
+        hiddenText: tp.hidden.map(h => `${h.hanja}(${SIPSIN_EASY[h.sipsin] || h.sipsin}${h.main ? '·핵심' : ''})`).join(' · '),
         potential: TIME_STEM_POTENTIAL[tp.stemSipsin],
         aptitude: TIME_BRANCH_AFFINITY[tp.branchSipsin],
         later: STAGE_TEXT[tp.stage],
         y2027: timeYear2027(tp, yin),
-        strengthDelta: `시지 ${S.BRANCHES[tp.branch]}(${S.BRANCH_KO[tp.branch]})가 득시 ${si.detail['득시'] > 0 ? '+' : ''}${si.detail['득시']}점을 보태, 신강도가 ${level} 수준(점수 ${si.total > 0 ? '+' : ''}${si.total}점)으로 잡혔습니다.`
+        strengthDelta: `태어난 시간 자리(${S.STEM_KO[tp.stem]}${S.BRANCH_KO[tp.branch]})가 기운 점수 ${si.detail['득시'] > 0 ? '+' : ''}${si.detail['득시']}점을 보태, 내 기운 세기는 ‘${LEVEL_EASY_LONG[si.idx]}’(${level}) 수준(점수 ${si.total > 0 ? '+' : ''}${si.total}점)으로 잡혔어요.`
       };
     }
 
     // 2027 총운
     const fireLine = fFire > 0.3
-      ? '2027 丁火가 내게 이로운 기운이라 앞에 서는 일·표현에서 성과가 납니다.'
+      ? '2027년의 불 기운이 내게 이로워 앞에 서는 일·표현에서 성과가 납니다.'
       : fFire < -0.3
-        ? '2027 丁火가 내게 부담스러운 기운이라 과로·감정 소모를 조심하고 일의 양을 조절하세요.'
-        : '2027 丁火는 내게 무난한 기운이라 하던 일을 꾸준히 밀면 됩니다.';
+        ? '2027년의 불 기운이 내게 부담스러워 과로·감정 소모를 조심하고 일의 양을 조절하세요.'
+        : '2027년의 불 기운은 내게 무난해서 하던 일을 꾸준히 밀면 됩니다.';
     const earthLine = fEarth > 0.3
-      ? '2027 未土(재성 기운)가 내게 이로워 수입 통로가 넓어집니다 — 다만 들어온 돈은 바로 한 곳에 모으세요.'
+      ? '2027년의 흙 기운(돈·실속 기운)이 내게 이로워 수입 통로가 넓어집니다 — 다만 들어온 돈은 바로 한 곳에 모으세요.'
       : fEarth < -0.3
-        ? '2027 未土(재성 기운)가 내게 부담스러워 들어오는 돈보다 새는 돈을 먼저 막는 쪽이 남습니다.'
-        : '2027 未土는 내게 무난한 기운이라 들어온 만큼 지키는 관리가 관건입니다.';
+        ? '2027년의 흙 기운(돈·실속 기운)이 내게 부담스러워 들어오는 돈보다 새는 돈을 먼저 막는 쪽이 남습니다.'
+        : '2027년의 흙 기운은 내게 무난해서 들어온 만큼 지키는 관리가 관건입니다.';
     const relCaution = relations.some(r => r.kind === '충')
-      ? '충이 걸린 자리(' + relations.filter(r => r.kind === '충').map(r => r.pillar + '지').join(', ') + ')는 이동·변동이 생기기 쉬워 큰 결정을 서두르지 마세요.'
+      ? '2027년 기운과 부딪히는 자리(' + relations.filter(r => r.kind === '충').map(r => PILLAR_EASY[r.pillar]).join(', ') + ')가 있어 이동·변동이 생기기 쉬워 큰 결정을 서두르지 마세요.'
       : relations.some(r => r.kind === '형' || r.kind === '해')
-        ? '형·해가 걸린 자리(' + relations.filter(r => r.kind === '형' || r.kind === '해').map(r => r.pillar + '지').join(', ') + ')는 사소한 마찰·오해가 생기기 쉬워 말과 문서를 한 번 더 다듬으세요.'
+        ? '2027년 기운과 예민하게 스치는 자리(' + relations.filter(r => r.kind === '형' || r.kind === '해').map(r => PILLAR_EASY[r.pillar]).join(', ') + ')가 있어 사소한 마찰·오해가 생기기 쉬워 말과 문서를 한 번 더 다듬으세요.'
         : '';
-    const heavyCaution = elemScore <= -1.25 ? ' 올해는 火·土 기운이 기신·구신에 닿아 무리한 확장·과로·큰 지출을 특히 조심하세요.' : '';
+    const heavyCaution = elemScore <= -1.25 ? ' 올해는 불·흙 기운이 조심할 기운에 닿아 무리한 확장·과로·큰 지출을 특히 조심하세요.' : '';
     const timeCaution = timeReading ? ' ' + timeReading.y2027[timeReading.y2027.length - 1] : '';
 
     const relLove = (function () {
       const r = relations.find(x => x.pillar === '일' && x.axis === '지지');
       if (!r) return '';
-      if (r.kind === '합') return ' 일지가 2027 未와 합을 이루니 가정·배우자 쪽에 안정과 결실이 붙는 해입니다.';
-      if (r.kind === '충') return ' 일지가 2027 未와 충을 이루니 가정·배우자 쪽에 이동·변화가 생기기 쉬워 대화로 풀어 가세요.';
-      if (r.kind === '형' || r.kind === '해') return ' 일지가 2027 未와 형·해를 이루니 가까운 사이일수록 말을 다듬어야 합니다.';
+      if (r.kind === '합') return ' 태어난 날 자리가 2027년 기운과 잘 맞아 가정·배우자 쪽에 안정과 결실이 붙는 해입니다.';
+      if (r.kind === '충') return ' 태어난 날 자리가 2027년 기운과 부딪혀 가정·배우자 쪽에 이동·변화가 생기기 쉬워 대화로 풀어 가세요.';
+      if (r.kind === '형' || r.kind === '해') return ' 태어난 날 자리가 2027년 기운과 예민하게 스쳐 가까운 사이일수록 말을 다듬어야 합니다.';
       return '';
     })();
 
     const relWork = (function () {
       const r = relations.find(x => x.pillar === '월' && x.axis === '지지');
       if (!r) return '';
-      if (r.kind === '합') return ' 월지가 2027 未와 합을 이루니 직장·사회적 자리에 인연과 기회가 붙습니다.';
-      if (r.kind === '충') return ' 월지가 2027 未와 충을 이루니 직장·하는 일에 재편이 생기기 쉬워 이직·이동은 준비됐을 때만 움직이세요.';
-      if (r.kind === '형' || r.kind === '해') return ' 월지가 2027 未와 형·해를 이루니 직장 내 신경전·오해를 조심하세요.';
+      if (r.kind === '합') return ' 태어난 달 자리가 2027년 기운과 잘 맞아 직장·사회적 자리에 인연과 기회가 붙습니다.';
+      if (r.kind === '충') return ' 태어난 달 자리가 2027년 기운과 부딪혀 직장·하는 일에 재편이 생기기 쉬워 이직·이동은 준비됐을 때만 움직이세요.';
+      if (r.kind === '형' || r.kind === '해') return ' 태어난 달 자리가 2027년 기운과 예민하게 스쳐 직장 내 신경전·오해를 조심하세요.';
       return '';
     })();
 
@@ -553,7 +576,7 @@ window.Content = (function () {
       ganzhi: '丁未',
       stemSipsin: sStem, branchSipsin: sBranch,
       headline: stemS.headline,
-      summary: `${stemS.year} ${branchS.year.replace(/^2027년은 /, '또 ')} ${elemVerdict} ${relationSummary(relations)} 올해의 바탕은 ${level}(${si.total > 0 ? '+' : ''}${si.total}점) 구조 — ${YEAR_TAIL[level]}`,
+      summary: `${stemS.year} ${branchS.year.replace(/^2027년은 /, '또 ')} ${elemVerdict} ${relationSummary(relations)} 올해의 바탕은 ‘${LEVEL_EASY_LONG[si.idx]}’(${level}, ${si.total > 0 ? '+' : ''}${si.total}점) — ${YEAR_TAIL[level]}`,
       money: `${stemS.money} ${branchS.money} ${earthLine}`,
       work: `${stemS.work} ${branchS.work} ${fireLine} ${relWork}`.trim(),
       love: `${stemS.love} ${loveGender}${relLove}`,
@@ -574,8 +597,8 @@ window.Content = (function () {
       const dw = res.daewun;
       daewun = {
         ...dw,
-        reason: `${dw.yangYear ? '양간(陽干)' : '음간(陰干)'}년생 ${dw.male ? '남성' : '여성'} → ${dw.forward ? '순행(順行)' : '역행(逆行)'}`,
-        gapText: `생일부터 ${dw.forward ? '다음' : '이전'} 절입까지 ${dw.diffDays}일 ÷ 3 = 대운수 ${dw.startAge}세 무렵 시작`,
+        reason: `${dw.yangYear ? '양의 해' : '음의 해'}에 태어난 ${dw.male ? '남성' : '여성'}이라 ${dw.forward ? '앞으로' : '뒤로'} 흐름`,
+        gapText: `생일에서 ${dw.forward ? '다음' : '이전'} 절기까지 ${dw.diffDays}일을 3으로 나눠 ${dw.startAge}세 무렵부터 시작`,
         items: dw.list.map(d => {
           const f = yin.favor[S.STEM_ELEM[d.stem]] + yin.favor[S.BRANCH_ELEM[d.branch]];
           return {
@@ -608,8 +631,8 @@ window.Content = (function () {
         color: ELEM[yin.yong].colorName, dir: ELEM[yin.yong].dir, tip: ELEM[yin.yong].tip,
         elem: ELEM[yin.yong], habit: ELEM[yin.yong].habit
       },
-      overNote: overElem.count >= 3 ? `${overElem.ko}(${overElem.hanja}) 기운이 ${overElem.count}개로 가장 두껍습니다. ${overElem.over}` : '',
-      lackNote: `${lackElem.ko}(${lackElem.hanja}) 기운이 ${lackElem.count}개로 가장 얇습니다. ${lackElem.lack}`,
+      overNote: overElem.count >= 3 ? `${overElem.name}(${overElem.hanja}) 기운이 ${overElem.count}개로 가장 많아요. ${overElem.over}` : '',
+      lackNote: `${lackElem.name}(${lackElem.hanja}) 기운이 ${lackElem.count}개로 가장 적어요. ${lackElem.lack}`,
       shensha,
       daewun
     };
@@ -617,5 +640,6 @@ window.Content = (function () {
 
   function mi(n) { return Math.round(n); }
 
-  return { reading, DAY_MASTER, ELEM, SIBSIN, BRANCH_ANIMAL, SHENSHA_DESC, STRENGTH_TEXT };
+  return { reading, DAY_MASTER, ELEM, SIBSIN, BRANCH_ANIMAL, SHENSHA_DESC, STRENGTH_TEXT,
+    SIPSIN_EASY, STAGE_EASY, REL_EASY, REL_KIND_EASY, LEVEL_EASY, LEVEL_EASY_LONG, SHENSHA_EASY, PILLAR_EASY };
 })();
