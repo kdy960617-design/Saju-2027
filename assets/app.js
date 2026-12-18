@@ -483,6 +483,81 @@
     </section>`;
   }
 
+  // 한눈에 보는 핵심 요약 — summary-bar 바로 아래, 01 사주 원국표 위
+  function summaryCard(res, rd) {
+    const dm = rd.dayMaster;
+    const si = rd.strengthInfo, yin = rd.yongshin, y = rd.year2027;
+    const dayElem = S.STEM_ELEM[res.dayStem];
+    const dayLine = `${dm.ko}${S.ELEM_KO[dayElem]}(${dm.hanja}${S.ELEM_HANJA[dayElem]}) · ${dm.nick}`;
+    const strengthTxt = `${si.level} ${si.total > 0 ? '+' : ''}${si.total}점`;
+    const yongHtml = `<span class="gl-tag">용신</span> <b class="${ELEM_CLASS[yin.yong]}">${S.ELEM_HANJA[yin.yong]}</b><span>(${yin.rel.yong})</span>`
+      + ` <i class="gl-dot">·</i> <span class="gl-tag">희신</span> <b class="${ELEM_CLASS[yin.hui]}">${S.ELEM_HANJA[yin.hui]}</b><span>(${yin.rel.hui})</span>`;
+    const yTone = y.elemScore >= 0.3 ? 'good' : (y.elemScore <= -0.3 ? 'warn' : 'mid');
+    const hourTag = res.hasHour
+      ? `시주 반영 · ${S.STEM_KO[res.pillars[0].stem]}${S.BRANCH_KO[res.pillars[0].branch]}시(${S.STEMS[res.pillars[0].stem]}${S.BRANCHES[res.pillars[0].branch]}) · 8글자 기준`
+      : '삼주 기준 · 시간 입력 시 더 정확';
+    const bestTxt = rd.best.length
+      ? rd.best.slice(0, 3).map(m => `${m.month}월 ${m.ganzhi}`).join(' · ') + (rd.best.length > 3 ? ` 외 ${rd.best.length - 3}개` : '')
+      : '두드러지게 강한 달 없음';
+    const warnTxt = rd.warn.length
+      ? rd.warn.slice(0, 6).map(m => `${m.month}월`).join('·') + (rd.warn.length > 6 ? ` 외 ${rd.warn.length - 6}개` : '')
+      : '크게 꺾이는 달 없음';
+    const dw = rd.daewun;
+    let dwPick = null, dwTone = 'mid';
+    if (dw && dw.items && dw.items.length) {
+      dwPick = dw.items.find(d => d.current) || dw.items.find(d => d.ageEnd >= dw.age) || dw.items[dw.items.length - 1];
+      dwTone = dwPick.tone || 'mid';
+    }
+    const dwMain = dwPick ? `${dwPick.ageStart}~${dwPick.ageEnd}세 ${dwPick.ganzhi}(${dwPick.sipsinStem}·${dwPick.sipsinBranch})` : '—';
+    const dwSub = dwPick
+      ? (dwPick.current
+        ? `${dw.currentYear}년 만 ${dw.age}세 · ${dwPick.desc}`
+        : (dw.age < dw.items[0].ageStart ? `아직 대운 시작 전 · ${dw.startAge}세부터` : `${dw.currentYear}년 만 ${dw.age}세 · ${dwPick.desc}`))
+      : '';
+
+    return `
+    <section class="glance" id="glance" aria-label="한눈에 보는 핵심 요약">
+      <div class="glance-head">
+        <span class="glance-title"><i aria-hidden="true">✦</i>한눈에 보는 핵심 요약</span>
+        <span class="glance-meta">丁未 · 2027</span>
+      </div>
+      <div class="gl-row">
+        <span class="gl-label">일간</span>
+        <div class="gl-val">
+          <div class="gl-line"><b class="gl-main">${dayLine}</b><span class="gl-pill"><i>신강도</i> ${strengthTxt}</span></div>
+        </div>
+      </div>
+      <div class="gl-row">
+        <span class="gl-label">필요한 기운</span>
+        <div class="gl-val">
+          <div class="gl-line gl-elems">${yongHtml}</div>
+          <div class="gl-sub">개운 · ${esc(rd.lucky.tip)}</div>
+        </div>
+      </div>
+      <div class="gl-row">
+        <span class="gl-label">2027 정미년</span>
+        <div class="gl-val">
+          <div class="gl-line"><b class="gl-main">${esc(y.headline)}</b><span class="gl-pill ${yTone}">올해 기운 · ${esc(y.elemLabel)}</span></div>
+          <div class="gl-sub">${hourTag}</div>
+        </div>
+      </div>
+      <div class="gl-row">
+        <span class="gl-label">월별 흐름</span>
+        <div class="gl-val">
+          <div class="gl-mon"><span class="gl-mtag good">좋은 달</span><span>${bestTxt}</span></div>
+          <div class="gl-mon"><span class="gl-mtag warn">조심할 달</span><span>${warnTxt}</span></div>
+        </div>
+      </div>
+      <div class="gl-row">
+        <span class="gl-label">지금 대운</span>
+        <div class="gl-val">
+          <div class="gl-line"><b class="gl-main">${dwMain}</b></div>
+          <div class="gl-sub tone-${dwTone}">${dwSub}</div>
+        </div>
+      </div>
+    </section>`;
+  }
+
   function renderAll(res, rd, input) {
     const dm = rd.dayMaster;
     const name = input.name ? esc(input.name) : '';
@@ -499,6 +574,8 @@
       </div>
       <button class="edit-btn" id="editBtn">다시 입력</button>
     </div>
+
+    ${summaryCard(res, rd)}
 
     ${section01(res, rd, dm)}
     ${section02(rd)}
