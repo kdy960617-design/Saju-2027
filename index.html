@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080B14">
 <title>2027 정미년 신년운세 · 연말·연초 무료 이벤트</title>
-<meta name="description" content="생년월일시만 넣으면 내 사주 여덟 글자와 타고난 기질·기운, 태어난 시간 해설, 귀인, 10년 큰 흐름과 2027년 총운·월별 흐름까지. 연말·연초 무료 이벤트로 정가 1,800원 → 0원, 쉽게 풀어 드립니다.">
+<meta name="description" content="생년월일시만 넣으면 내 사주 여덟 글자와 타고난 기질·기운, 태어난 시간 해설, 귀인, 10년 큰 흐름과 2027년 총운·월별 흐름까지. 연말·연초 무료 이벤트로 정가 1,800원 → 0원, 쉽게 풀어 드립니다. 만세력 일진으로 보는 오늘의 운세와 재미로 보는 한글 획수 이름 궁합도 상시 무료.">
 <meta property="og:url" content="https://kdy960617-design.github.io/Saju-2027/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="2027 정미년, 내 사주로 보는 신년운세 · 연말·연초 무료 이벤트">
@@ -23,6 +23,13 @@
 <body>
 <div class="app">
 
+  <nav class="mode-tabs" id="modeTabs" role="tablist" aria-label="보기 선택">
+    <button type="button" class="mode-tab on" id="tabSaju" role="tab" aria-selected="true" data-tab="saju">2027 신년 사주</button>
+    <button type="button" class="mode-tab" id="tabToday" role="tab" aria-selected="false" data-tab="today">오늘의 운세</button>
+    <button type="button" class="mode-tab" id="tabName" role="tab" aria-selected="false" data-tab="name">이름 궁합</button>
+  </nav>
+
+  <main id="viewSaju">
   <header class="hero" id="hero">
     <div class="hero-glow" aria-hidden="true"></div>
     <div class="event-badge">
@@ -94,6 +101,75 @@
   </section>
 
   <section id="result" class="result" hidden></section>
+  </main>
+
+  <main id="viewToday" hidden>
+  <header class="name-hero" id="todayHero">
+    <div class="free-badge"><span aria-hidden="true">✦</span> 누구나 상시 무료 · 매일 바뀌는 오늘 운세 <span aria-hidden="true">✦</span></div>
+    <div class="name-emblem" aria-hidden="true">今</div>
+    <p class="eyebrow">만세력 일진으로 보는 · 오늘의 기운</p>
+    <h1>오늘, 내게 <span class="hl">어떤 기운</span>이 올까?</h1>
+    <p class="hero-sub">생년월일만 넣으면 오늘의 일진과<br>내 타고난 기운을 맞춰 매일 새로 풀어 드려요.</p>
+  </header>
+
+  <section class="card form-card" id="todayFormCard">
+    <form id="todayForm" novalidate>
+      <div class="field">
+        <span class="label">생년월일 <span class="opt">양력</span></span>
+        <div class="date-row">
+          <select id="tYear" aria-label="태어난 해"></select>
+          <select id="tMonth" aria-label="태어난 달"></select>
+          <select id="tDay" aria-label="태어난 날"></select>
+        </div>
+      </div>
+      <div class="field">
+        <span class="label" for="tHour">태어난 시간 <span class="opt">선택</span></span>
+        <select id="tHour"></select>
+        <p class="hint">모르면 <b>시간 모름</b>으로 두세요. 시간을 넣으면 오늘 기운을 더 자세히 맞춰요.</p>
+      </div>
+      <p class="hint prefill" id="todaySavedHint" hidden>사주 탭에서 넣은 생년월일로 채워뒀어요. 버튼만 누르면 바로 오늘 운세를 봐요.</p>
+      <button class="cta" type="submit">오늘의 운세 보기</button>
+      <p class="form-note">상시 무료 · 입력값은 서버로 전송되지 않고 이 브라우저에서만 계산됩니다.</p>
+    </form>
+  </section>
+
+  <section id="todayResult" class="result" hidden></section>
+  </main>
+
+  <main id="viewName" hidden>
+  <header class="name-hero" id="nameHero">
+    <div class="free-badge"><span aria-hidden="true">✦</span> 누구나 상시 무료 <span aria-hidden="true">✦</span></div>
+    <div class="name-emblem" aria-hidden="true">名</div>
+    <p class="eyebrow">재미로 보는 · 한글 획수 이름점</p>
+    <h1>우리 이름 <span class="hl">궁합</span> 몇 점?</h1>
+    <p class="hero-sub">두 이름을 한 글자씩 번갈아 놓고,<br>획수를 피라미드로 더해 마지막 두 자리로 봐요.</p>
+  </header>
+
+  <section class="card form-card" id="nameFormCard">
+    <form id="nameForm" novalidate>
+      <div class="field">
+        <label class="label" for="nameA">내 이름</label>
+        <input id="nameA" type="text" maxlength="4" placeholder="예: 김하늘" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label class="label" for="nameB">상대방 이름</label>
+        <input id="nameB" type="text" maxlength="4" placeholder="예: 이바다" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <span class="label">두 사람은?</span>
+        <div class="seg" id="relSeg" role="group">
+          <button type="button" data-r="love" class="on">연인·썸</button>
+          <button type="button" data-r="friend">친구</button>
+          <button type="button" data-r="work">직장·동료</button>
+        </div>
+      </div>
+      <button class="cta" type="submit">이름 궁합 보기</button>
+      <p class="form-note">한글 2~4글자 · 입력한 이름은 서버로 전송되지 않고 이 브라우저에서만 계산됩니다.</p>
+    </form>
+  </section>
+
+  <section id="nameResult" class="result" hidden></section>
+  </main>
 
   <footer class="foot">
     <p>2027 정미년 신년운세 · 만세력 계산 + 명리 해석 규칙 기반</p>

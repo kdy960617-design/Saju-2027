@@ -1046,6 +1046,586 @@
     return true;
   }
 
+  // ============================================================
+  // 재미로 보는 이름 궁합 (한글 획수 이름점 · 상시 무료)
+  // ============================================================
+  // 한글 자모 획수 (이름점 표준 획수: ㄱ=2, ㄴ=2, ㄷ=3, ㄹ=5, ㅁ=4, ㅂ=4, ㅅ=2, ㅇ=1, ㅈ=3, ㅊ=4, ㅋ=3, ㅌ=4, ㅍ=4, ㅎ=3)
+  const HANGUL_INIT = [2,4,2,3,6,5,4,4,8,2,4,1,3,6,4,3,4,4,3];                    // ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ
+  const HANGUL_VOWEL = [2,3,3,4,2,3,3,4,2,4,5,3,3,2,4,5,3,3,1,2,1];               // ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ
+  const HANGUL_FINAL = [0,2,4,4,2,5,5,3,5,7,9,9,7,9,9,8,4,4,6,2,4,1,3,4,3,4,4,3]; // (없음)ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ
+
+  const NM_REL_LABEL = { love: '연인·썸', friend: '친구', work: '직장·동료' };
+  const NM_GRADES = [
+    { min: 90, key: 'best', title: '천생연분 · 찰떡 호흡' },
+    { min: 70, key: 'good', title: '은근한 끌림 · 좋은 케미' },
+    { min: 50, key: 'mid',  title: '티격태격 정드는 사이' },
+    { min: 0,  key: 'low',  title: '밀당이 필요한 반전 매력' }
+  ];
+  const NM_COMMENTS = {
+    love: {
+      best: '서로 말하지 않아도 마음이 통하는 사이라, 작은 서운함도 그날 안에 풀면 금방 더 가까워져요.',
+      good: '처음엔 평범해 보여도 대화가 길어질수록 끌리는 조합. 자주 웃겨 주는 쪽이 이깁니다.',
+      mid: '사소한 걸로 투덜대도 결국 손 잡고 웃게 되는 사이. 고맙다는 말 한마디면 금세 녹아요.',
+      low: '밀당이 잘 먹히는 반전 매력 조합. 서로 다르니 오히려 궁금해지는 게 많아요. 조급해하지 말기!'
+    },
+    friend: {
+      best: '말만 맞으면 밤새 수다 떨 수 있는 찰떡 친구. 여행 한 번 같이 가면 평생 친구 확정입니다.',
+      good: '같이 있으면 시간 가는 줄 모르는 좋은 케미. 한 명만 약속을 잡아도 모임이 성사돼요.',
+      mid: '서로 팩폭을 주고받으며 정들어 가는 사이. 티격태격해도 멀어지지 않는 게 이 조합의 매력.',
+      low: '취향은 달라도 그게 대화거리가 되는 사이. 서로의 세계를 구경하는 재미가 있어요.'
+    },
+    work: {
+      best: '손발이 척척 맞는 환상의 업무 호흡. 한 명이 일을 시작하면 다른 한 명이 마무리까지 깔끔!',
+      good: '아이디어와 실행력이 서로를 채워 주는 조합. 같이 프로젝트하면 성과가 잘 나요.',
+      mid: '업무 스타일은 달라도 서로 빈틈을 메워 주는 사이. 역할만 나누면 팀워크가 쭉쭉 올라가요.',
+      low: '서로 다른 시각이 약점을 보완해 주는 반전 케미. 규칙과 역할만 정해 두면 오히려 최강 팀워크!'
+    }
+  };
+
+  let nmRel = 'love';
+  let activeTab = 'saju';
+
+  function syllableStroke(ch) {
+    const code = ch.charCodeAt(0) - 0xAC00;
+    if (code < 0 || code > 11171) return 0;
+    return HANGUL_INIT[Math.floor(code / 588)] + HANGUL_VOWEL[Math.floor((code % 588) / 28)] + HANGUL_FINAL[code % 28];
+  }
+
+  function nameMatchCalc(a, b) {
+    const seq = [];
+    const max = Math.max(a.length, b.length);
+    for (let i = 0; i < max; i++) {
+      if (a[i]) seq.push({ ch: a[i], side: 'a', n: syllableStroke(a[i]) });
+      if (b[i]) seq.push({ ch: b[i], side: 'b', n: syllableStroke(b[i]) });
+    }
+    const rows = [seq.map(x => x.n)];
+    while (rows[rows.length - 1].length > 2) {
+      const cur = rows[rows.length - 1];
+      const next = [];
+      for (let i = 0; i < cur.length - 1; i++) next.push((cur[i] + cur[i + 1]) % 10);
+      rows.push(next);
+    }
+    const last = rows[rows.length - 1];
+    const pct = last[0] * 10 + last[1];
+    return { seq, rows, pct, pctStr: String(pct).padStart(2, '0') };
+  }
+
+  function nmGradeOf(pct) {
+    return NM_GRADES.find(g => pct >= g.min) || NM_GRADES[NM_GRADES.length - 1];
+  }
+
+  function renderNameResult(a, b, rel, m) {
+    const grade = nmGradeOf(m.pct);
+    const relLabel = NM_REL_LABEL[rel] || NM_REL_LABEL.love;
+    const comment = (NM_COMMENTS[rel] || NM_COMMENTS.love)[grade.key];
+    const rowsHtml = m.rows.map((row, ri) => {
+      const isFirst = ri === 0;
+      const isLast = ri === m.rows.length - 1;
+      const cells = row.map((n, i) => {
+        if (isFirst) {
+          const p = m.seq[i];
+          return `<div class="pyr-cell first ${p.side === 'a' ? 'pa' : 'pb'}"><i>${esc(p.ch)}</i><b>${n}</b></div>`;
+        }
+        return `<div class="pyr-cell${isLast ? ' final' : ''}">${n}</div>`;
+      }).join('');
+      return `<div class="pyr-row">${cells}</div>`;
+    }).join('');
+
+    return `
+    <div class="brand-line">재미로 보는 이름 궁합 · 상시 무료</div>
+    <div class="nm-result-card">
+      <div class="nm-names">${esc(a)} <i class="nm-heart" aria-hidden="true">♥</i> ${esc(b)} <span class="nm-rel">${relLabel}</span></div>
+      <div class="nm-score" aria-label="이름 궁합 ${m.pctStr} 퍼센트"><b>${m.pctStr}</b><span>%</span></div>
+      <div class="nm-grade">${grade.title}</div>
+      <p class="nm-comment">${comment}</p>
+    </div>
+
+    <section class="sec">
+      <div class="card nm-pyr-card">
+        <div class="nm-pyr-head">
+          <span class="nm-pyr-title">이름점 피라미드</span>
+          <span class="nm-legend"><span class="la"><i></i>내 이름</span><span class="lb"><i></i>상대방</span></span>
+        </div>
+        <div class="nm-pyr">${rowsHtml}</div>
+        <p class="nm-pyr-note">두 이름을 한 글자씩 번갈아 놓고, 이웃한 숫자를 더해 일의 자리만 남겼어요.<br>맨 아래 두 숫자를 이어 붙이면 <b>${m.pctStr}%</b>!</p>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="share-btns">
+        <button class="btn-gold" id="nmCopy" type="button">결과 복사하기</button>
+        <button class="btn-ghost" id="nmAgain" type="button">다른 이름으로 보기</button>
+      </div>
+      <p class="share-toast" id="nmToast">복사했어요. 붙여넣기만 하면 됩니다.</p>
+    </section>
+
+    <section class="sec">
+      <div class="card nm-cta-card">
+        <p class="nm-cta-kicker">정밀한 2027 사주 풀이도<br>연말·연초 무료 이벤트 중</p>
+        <p class="nm-cta-sub">생년월일시로 보는 기질·기운과 2027년 흐름까지 —<br>2027 신년 사주는 지금 <b>정가 1,800원 → 0원</b>.</p>
+        <button class="cta" id="nmGoSaju" type="button">2027 사주 보러 가기</button>
+      </div>
+      <p class="nm-disclaimer">이름 궁합은 한글 획수로 노는 재미용 콘텐츠예요. 두 사람의 진짜 사이를 판단하지 않아요.</p>
+    </section>`;
+  }
+
+  function buildNameShareUrl(a, b, rel) {
+    const p = new URLSearchParams();
+    p.set('nm', a + ',' + b);
+    p.set('rel', rel);
+    return location.origin + location.pathname + '?' + p.toString();
+  }
+
+  function buildNameShareText(a, b, rel, m) {
+    const grade = nmGradeOf(m.pct);
+    const relLabel = NM_REL_LABEL[rel] || NM_REL_LABEL.love;
+    const comment = (NM_COMMENTS[rel] || NM_COMMENTS.love)[grade.key];
+    return `${a} ♥ ${b} 이름 궁합 ${m.pctStr}% (${relLabel})\n${grade.title}\n${comment}\n\n재미로 보는 한글 획수 이름점 · 2027 정미년 신년운세\n${buildNameShareUrl(a, b, rel)}`;
+  }
+
+  function runNameMatch(silent) {
+    const a = $('nameA').value.trim().replace(/\s+/g, '');
+    const b = $('nameB').value.trim().replace(/\s+/g, '');
+    const form = $('nameForm');
+    const old = form.querySelector('.error-msg');
+    if (old) old.remove();
+    let err = '';
+    if (!a || !b) err = '두 이름을 모두 입력해 주세요. 예: 김하늘 / 이바다';
+    else if (!/^[가-힣]{2,4}$/.test(a) || !/^[가-힣]{2,4}$/.test(b)) err = '이름은 한글 2~4글자로 입력해 주세요. (예: 김하늘, 이바다)';
+    if (err) {
+      const p = document.createElement('p');
+      p.className = 'error-msg';
+      p.textContent = err;
+      form.appendChild(p);
+      return;
+    }
+    const m = nameMatchCalc(a, b);
+    const box = $('nameResult');
+    box.innerHTML = renderNameResult(a, b, nmRel, m);
+    box.hidden = false;
+    $('nameFormCard').hidden = true;
+    $('nameHero').hidden = true;
+    history.replaceState(null, '', buildNameShareUrl(a, b, nmRel));
+
+    $('nmCopy').addEventListener('click', async () => {
+      const text = buildNameShareText(a, b, nmRel, m);
+      try { await navigator.clipboard.writeText(text); }
+      catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        ta.remove();
+      }
+      const toast = $('nmToast');
+      toast.classList.add('on');
+      clearTimeout(toast._t); toast._t = setTimeout(() => toast.classList.remove('on'), 2200);
+    });
+    $('nmAgain').addEventListener('click', () => {
+      $('nameFormCard').hidden = false;
+      $('nameHero').hidden = false;
+      box.hidden = true;
+      history.replaceState(null, '', location.pathname);
+      window.scrollTo({ top: $('nameFormCard').getBoundingClientRect().top + window.scrollY - 12, behavior: 'smooth' });
+    });
+    $('nmGoSaju').addEventListener('click', () => {
+      switchTab('saju', { scroll: false });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    if (!silent) {
+      const top = box.getBoundingClientRect().top + window.scrollY - 12;
+      window.scrollTo({ top, behavior: 'smooth' });
+    }
+  }
+
+  function switchTab(tab, opts) {
+    activeTab = ['saju', 'today', 'name'].includes(tab) ? tab : 'saju';
+    ['saju', 'today', 'name'].forEach(t => {
+      const btn = $('tab' + t.charAt(0).toUpperCase() + t.slice(1));
+      btn.classList.toggle('on', t === activeTab);
+      btn.setAttribute('aria-selected', String(t === activeTab));
+    });
+    $('viewSaju').hidden = activeTab !== 'saju';
+    $('viewToday').hidden = activeTab !== 'today';
+    $('viewName').hidden = activeTab !== 'name';
+    if (activeTab === 'today') syncTodayFromSajuSaved();
+    if (!opts || opts.scroll !== false) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function initNameMatch() {
+    $('relSeg').addEventListener('click', (e) => {
+      const btn = e.target.closest('button'); if (!btn) return;
+      [...$('relSeg').children].forEach(x => x.classList.toggle('on', x === btn));
+      nmRel = btn.dataset.r;
+    });
+    $('nameForm').addEventListener('submit', (e) => { e.preventDefault(); runNameMatch(); });
+    $('modeTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.mode-tab'); if (!btn) return;
+      if (btn.dataset.tab === activeTab) return;
+      switchTab(btn.dataset.tab);
+    });
+  }
+
+  function restoreNameFromUrl() {
+    const p = new URLSearchParams(location.search);
+    const nm = p.get('nm');
+    if (!nm) return false;
+    const parts = nm.split(',').map(s => s.trim());
+    if (parts.length !== 2 || !/^[가-힣]{2,4}$/.test(parts[0]) || !/^[가-힣]{2,4}$/.test(parts[1])) return false;
+    const rel = ['love', 'friend', 'work'].includes(p.get('rel')) ? p.get('rel') : 'love';
+    nmRel = rel;
+    [...$('relSeg').children].forEach(x => x.classList.toggle('on', x.dataset.r === rel));
+    $('nameA').value = parts[0];
+    $('nameB').value = parts[1];
+    switchTab('name', { scroll: false });
+    window.scrollTo(0, 0);
+    runNameMatch(true);
+    return true;
+  }
+
+  // ============================================================
+  // 오늘의 운세 (만세력 일진 × 내 타고난 기운 · 상시 무료)
+  // ============================================================
+  const TD_SIPSIN = {
+    '비견': { line: '내 편이 하나 늘어나는 기운', delta: 5 },
+    '겁재': { line: '지갑이 열리기 쉬운 기운', delta: -3 },
+    '식신': { line: '여유롭게 풀어내는 기운', delta: 8 },
+    '상관': { line: '재치와 말발이 살아나는 기운', delta: 3 },
+    '편재': { line: '뜻밖의 재물이 굴러오는 기운', delta: 4 },
+    '정재': { line: '알차게 채워지는 기운', delta: 7 },
+    '편관': { line: '나를 단단하게 다지는 기운', delta: -2 },
+    '정관': { line: '반듯하게 인정받는 기운', delta: 6 },
+    '편인': { line: '생각이 깊어지는 기운', delta: 1 },
+    '정인': { line: '도움과 배움이 들어오는 기운', delta: 8 }
+  };
+  const TD_REL_DELTA = { '합': 10, '축': -8, '형': -4, '해': -3, '파': -3, '비화': 2 };
+  const TD_REL_TEXT = {
+    '합': '오늘 일진이 내 일지와 서로 끌어당기는 기운이에요. 사람과의 일이 술술 풀려요.',
+    '축': '오늘 일진이 내 일지와 부딪히는 기운이에요. 급한 말과 결정은 한 박자 천천히!',
+    '형': '오늘은 미묘하게 예민해지기 쉬워요. 사소한 일에 괜히 힘 빼지 말기.',
+    '해': '서운한 마음이 생기기 쉬운 날. 오해는 바로 물어보는 게 좋아요.',
+    '파': '짜증이 살짝 톡 튀어나오기 쉬운 날. 깊게 호흡하고 말해요.',
+    '비화': '내 흐름과 비슷한 날. 평소 좋아하던 것을 하면 기분 좋게 흘러가요.'
+  };
+  const TD_TIERS = [
+    { min: 85, key: 'best', grade: '최고의 날', line: '오늘은 뭐든 술술 풀리는 날이에요. 미뤄 둔 일 하나는 꼭 끝내 보세요!' },
+    { min: 70, key: 'good', grade: '좋은 날', line: '기분 좋은 일이 먼저 찾아오는 날. 좋은 소식은 놓치지 말고 바로 주워 담아요.' },
+    { min: 55, key: 'mid', grade: '무난한 날', line: '특별한 사건 없이 잔잔하게 흐르는 날. 평소 하던 루틴을 지키면 충분해요.' },
+    { min: 40, key: 'care', grade: '조심할 날', line: '서두르면 일이 꼬이기 쉬운 날. 중요한 결정은 한 박자 쉬었다가 해요.' },
+    { min: 0, key: 'low', grade: '쉬어 가는 날', line: '오늘은 나를 돌보는 게 최고의 운세! 따뜻한 차 한 잔과 일찍 자기가 약이 돼요.' }
+  ];
+  const TD_DOMAIN_BIAS = {
+    money: (c) => c === 2 ? 8 : c === 1 ? 4 : c === 0 ? -6 : c === 3 ? -2 : 1,
+    work: (c) => c === 3 ? 7 : c === 1 ? 5 : c === 4 ? 5 : c === 2 ? 3 : -1,
+    love: (c) => c === 1 ? 7 : c === 2 ? 5 : c === 4 ? 4 : c === 3 ? 2 : 0
+  };
+  const TD_DOMAIN_TEXT = {
+    money: [
+      '친구·동료와 밥값이나 선물로 지출이 새기 쉬워요. 큰 결제는 내일로 미뤄 두면 마음이 편해요.',
+      '쓰고 싶은 마음이 커지는 날. 맛있는 걸 사 먹는 정도의 소비는 오히려 기분 전환이 돼요.',
+      '재물 기운이 직접 들어와요. 미뤄 둔 정산·환급·중고 거래를 챙기기 딱 좋은 날이에요.',
+      '집 안 살림이나 카드·보험처럼 꼭 나가는 돈을 점검하기 좋은 날이에요.',
+      '충동구매보다 공부·책·건강에 쓰는 돈이 남는 날이에요.'
+    ],
+    work: [
+      '혼자보다 동료와 힘을 합칠 때 일이 두 배로 풀려요. 귀찮은 일은 같이 해요.',
+      '아이디어와 표현력이 살아나요. 발표·기획·글쓰기처럼 표현하는 일에 좋은 날이에요.',
+      '실무와 결과 챙기기에 강한 날. 해야 할 일을 숫자로 정리해 보면 잘 풀려요.',
+      '책임과 규칙이 강조되는 날. 맡은 일을 꼼꼼히 마무리하면 인정받아요.',
+      '배움과 문서운이 좋아요. 공부·자격증·보고서에 집중하기 좋은 날이에요.'
+    ],
+    love: [
+      '친구·동료와 어울리기 좋은 날. 오랜만에 연락해 볼 사람이 떠오르면 바로 보내 보세요.',
+      '매력과 표현력이 좋아지는 날. 솔직한 한마디가 호감을 키워요.',
+      '현실적인 다정함이 통하는 날. 작은 선물이나 함께 먹을 간식이 효과 만점이에요.',
+      '예의와 약속이 사랑을 키워요. 중요한 약속 시간은 꼭 지키기!',
+      '조언을 듣거나 편안히 기대기 좋은 날. 오래된 인연에게 연락이 올 수도 있어요.'
+    ]
+  };
+  const TD_DOMAIN_TIER = [
+    { min: 80, label: '아주 좋음', suffix: ' 오늘은 한 번 더 밀어붙여도 좋아요.' },
+    { min: 65, label: '좋음', suffix: ' 흐름이 나쁘지 않아요. 편하게 즐기면 돼요.' },
+    { min: 50, label: '무난', suffix: ' 순서대로 차근차근만 해도 충분한 날이에요.' },
+    { min: 35, label: '조심', suffix: ' 조급해지지 말고 한 박자 쉬어 가요.' },
+    { min: 0, label: '휴식', suffix: ' 오늘은 무리하지 말고 쉬어 가는 게 최고예요.' }
+  ];
+  const TD_ELEM_FORTUNE = [
+    { color: '초록·연두', item: '화분·나무 소품, 공원 산책', num: '3', time: '오전 7~9시' },
+    { color: '빨강·코랄', item: '따뜻한 차·향초, 햇살 좋은 자리', num: '2', time: '오전 11시~오후 1시' },
+    { color: '노랑·베이지', item: '도자기·패브릭 소품, 든든한 한 끼', num: '5', time: '오후 1~3시' },
+    { color: '흰색·실버', item: '금속 시계·악세서리, 깔끔한 정리', num: '4', time: '오후 5~7시' },
+    { color: '파랑·네이비', item: '물 한 잔·욕조, 조용한 음악', num: '1', time: '밤 9~11시' }
+  ];
+  const TD_ELEM_CAUTION = [
+    '생각만 키우다 지치기 쉬워요. 작게 하나만 시작하기',
+    '흥분·과한 카페인·급한 말다툼 조심',
+    '미루기·과식·걱정 늘리기 조심',
+    '날카로운 말과 숫자 따지기 조심',
+    '밤샘·생각 과다·충동지출 조심'
+  ];
+  const TD_DOMAIN_NAME = { money: '재물·금전', work: '일·학업', love: '사람·연애' };
+  const TD_WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
+  const LS_TODAY = 'saju2027_today_input';
+
+  function tdHash(n) {
+    n = n | 0;
+    n = Math.imul(n ^ (n >>> 15), 0x2c1b3c6d);
+    n = Math.imul(n ^ (n >>> 12), 0x297a2d39);
+    n = n ^ (n >>> 15);
+    return (n >>> 0) % 1000;
+  }
+  function tdClamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  function todayKST() {
+    try {
+      const s = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+      const [y, m, d] = s.split('-').map(Number);
+      if (y && m && d) return { y, m, d };
+    } catch (e) {}
+    const now = new Date(Date.now() + 9 * 3600000);
+    return { y: now.getUTCFullYear(), m: now.getUTCMonth() + 1, d: now.getUTCDate() };
+  }
+  function dateLabelKST(t) {
+    const wd = TD_WEEKDAY[new Date(Date.UTC(t.y, t.m - 1, t.d)).getUTCDay()];
+    return `${t.y}년 ${t.m}월 ${t.d}일 ${wd}요일`;
+  }
+
+  function todayFortuneCalc(birth, today) {
+    const res = S.calc(birth);
+    if (res.error) return res;
+    const dIdx = S.dayIndex(today.y, today.m, today.d);
+    const todStem = dIdx % 10, todBranch = dIdx % 12;
+    const myDayStem = res.dayStem, myDayBranch = res.dayBranch, myElem = S.STEM_ELEM[myDayStem];
+    const todStemElem = S.STEM_ELEM[todStem], todBranchElem = S.BRANCH_ELEM[todBranch];
+    const todSipsin = S.sipsinName(myDayStem, todStem);
+    const sipsin = TD_SIPSIN[todSipsin] || TD_SIPSIN['비견'];
+    const rel = S.branchRelation(myDayBranch, todBranch);
+    const relDelta = rel ? (TD_REL_DELTA[rel] || 0) : 0;
+    const fv = (res.yongshin.favor[todStemElem] || 0) + (res.yongshin.favor[todBranchElem] || 0);
+    const seed = dIdx * 131 + myDayStem * 17 + myDayBranch * 7;
+    const total = tdClamp(Math.round(62 + sipsin.delta + relDelta + fv * 5 + (tdHash(seed) / 1000 - 0.5) * 10), 15, 99);
+    const cStem = (todStemElem - myElem + 5) % 5;   // 0 비겁 1 식상 2 재성 3 관성 4 인성
+    const cBranch = (todBranchElem - myElem + 5) % 5;
+    const domScore = (biasFn, salt) => tdClamp(Math.round(total + biasFn(cStem) * 0.6 + biasFn(cBranch) * 0.4 + (tdHash(seed + salt * 977) / 1000 - 0.5) * 16), 5, 99);
+    const tierOf = (p, tiers) => tiers.find(t => p >= t.min) || tiers[tiers.length - 1];
+    const dom = (key, score) => {
+      const dt = tierOf(score, TD_DOMAIN_TIER);
+      return { key, score, label: dt.label, text: TD_DOMAIN_TEXT[key][cStem] + dt.suffix };
+    };
+    const yong = res.yongshin.yong, gi = res.yongshin.gi;
+    const badRel = rel && ['축', '형', '해', '파'].includes(rel);
+    const lucky = TD_ELEM_FORTUNE[yong];
+    return {
+      res, today, dIdx, todStem, todBranch, todSipsin, sipsin, rel, total,
+      totalTier: tierOf(total, TD_TIERS),
+      domains: [dom('money', domScore(TD_DOMAIN_BIAS.money, 1)), dom('work', domScore(TD_DOMAIN_BIAS.work, 2)), dom('love', domScore(TD_DOMAIN_BIAS.love, 3))],
+      yong, gi, lucky,
+      goodItem: `${S.ELEM_KO[yong]} 기운 · ${lucky.item}`,
+      careText: TD_ELEM_CAUTION[gi] + (badRel ? ' · 오늘은 일진과 부딪히는 기운이 있으니 급한 말·결정은 삼가기' : '')
+    };
+  }
+
+  function renderToday(f) {
+    const gzKo = S.STEM_KO[f.todStem] + S.BRANCH_KO[f.todBranch];
+    const gzHanja = S.STEMS[f.todStem] + S.BRANCHES[f.todBranch];
+    const domHtml = f.domains.map(d => `<div class="td-domain">
+        <div class="td-d-head"><span class="td-d-name">${TD_DOMAIN_NAME[d.key]}</span><span class="td-d-score"><b>${d.score}</b>점<i>${d.label}</i></span></div>
+        <div class="td-bar"><i style="width:${d.score}%"></i></div>
+        <p class="td-d-text">${d.text}</p>
+      </div>`).join('');
+    const relHtml = f.rel && TD_REL_TEXT[f.rel] ? `<p class="td-rel">${TD_REL_TEXT[f.rel]}</p>` : '';
+    return `
+    <div class="brand-line">오늘의 운세 · 상시 무료</div>
+    <div class="td-card">
+      <div class="td-date">${dateLabelKST(f.today)} · 오늘 내게 들어오는 기운</div>
+      <div class="td-ganzhi">오늘은 <b>${gzKo}</b>(${gzHanja})일 · <span>${f.todSipsin}</span><em>${(C.SIPSIN_EASY && C.SIPSIN_EASY[f.todSipsin]) || ''}</em></div>
+      <p class="td-sip">${f.sipsin.line}이에요</p>
+      <div class="td-score" aria-label="오늘의 종합 점수 ${f.total}점"><b>${f.total}</b><span>점</span></div>
+      <div class="td-grade">${f.totalTier.grade}</div>
+      <p class="td-line">${f.totalTier.line}</p>
+      ${relHtml}
+    </div>
+
+    <section class="sec">
+      <div class="card td-domains">${domHtml}</div>
+    </section>
+
+    <section class="sec">
+      <div class="card td-tips">
+        <div class="nm-pyr-head" style="margin-bottom:0"><span class="nm-pyr-title">오늘의 팁</span></div>
+        <ul class="td-tip-list">
+          <li><span>가까이하면 좋은 것</span><b>${f.goodItem}</b></li>
+          <li class="care"><span>조심할 것</span><b>${f.careText}</b></li>
+        </ul>
+        <div class="td-lucky">
+          <div><span>행운의 색</span><b>${f.lucky.color}</b></div>
+          <div><span>행운의 숫자</span><b>${f.lucky.num}</b></div>
+          <div><span>행운의 시간대</span><b>${f.lucky.time}</b></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="share-btns">
+        <button class="btn-gold" id="tdCopy" type="button">오늘 운세 복사하기</button>
+        <button class="btn-ghost" id="tdEdit" type="button">생년월일 바꿔 보기</button>
+      </div>
+      <p class="share-toast" id="tdToast">복사했어요. 붙여넣기만 하면 됩니다.</p>
+    </section>
+
+    <section class="sec">
+      <div class="card nm-cta-card">
+        <p class="nm-cta-kicker">오늘 하루 말고<br>2027년 전체 흐름이 궁금하다면?</p>
+        <p class="nm-cta-sub">기질·기운부터 2027년 총운·월별 흐름까지 —<br>연말·연초 무료 이벤트 <b>정가 1,800원 → 0원</b>.</p>
+        <button class="cta td-cta" id="tdGoSaju" type="button">2027 신년 사주 보기 <span class="cta-sub-price"><del>1,800원</del> → 0원</span></button>
+      </div>
+      <p class="nm-disclaimer">오늘의 운세는 만세력 일진과 타고난 기운을 바탕으로 한 재미·참고용 풀이예요.</p>
+    </section>`;
+  }
+
+  function buildTodayShareUrl(input) {
+    const p = new URLSearchParams();
+    p.set('td', `${input.y}-${String(input.m).padStart(2, '0')}-${String(input.d).padStart(2, '0')}`);
+    if (input.hour !== null && input.hour !== undefined) p.set('th', input.hour);
+    return location.origin + location.pathname + '?' + p.toString();
+  }
+
+  function buildTodayShareText(f, input) {
+    const gzKo = S.STEM_KO[f.todStem] + S.BRANCH_KO[f.todBranch];
+    const domLines = f.domains.map(d => `${TD_DOMAIN_NAME[d.key]} ${d.score}점`).join(' · ');
+    return `${dateLabelKST(f.today)} 오늘의 운세 ${f.total}점\n${f.totalTier.grade} — ${f.totalTier.line}\n오늘은 ${gzKo}일, ${f.sipsin.line}.\n${domLines}\n\n오늘의 팁: ${f.goodItem} / 조심: ${f.careText}\n행운의 색 ${f.lucky.color} · 숫자 ${f.lucky.num} · 시간대 ${f.lucky.time}\n\n${buildTodayShareUrl(input)}`;
+  }
+
+  function runToday(silent) {
+    const input = {
+      name: '', gender: 'm',
+      y: +$('tYear').value, m: +$('tMonth').value, d: +$('tDay').value,
+      hour: $('tHour').value === '' ? null : +$('tHour').value,
+      minute: 0, lunar: false, leap: false
+    };
+    const form = $('todayForm');
+    const old = form.querySelector('.error-msg');
+    if (old) old.remove();
+    const f = todayFortuneCalc(input, todayKST());
+    if (f.error) {
+      const p = document.createElement('p');
+      p.className = 'error-msg'; p.textContent = f.error; form.appendChild(p);
+      return;
+    }
+    saveTodayInput(input);
+    const box = $('todayResult');
+    box.innerHTML = renderToday(f);
+    box.hidden = false;
+    $('todayFormCard').hidden = true;
+    $('todayHero').hidden = true;
+    history.replaceState(null, '', buildTodayShareUrl(input));
+
+    $('tdCopy').addEventListener('click', async () => {
+      const text = buildTodayShareText(f, input);
+      try { await navigator.clipboard.writeText(text); }
+      catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        ta.remove();
+      }
+      const toast = $('tdToast');
+      toast.classList.add('on');
+      clearTimeout(toast._t); toast._t = setTimeout(() => toast.classList.remove('on'), 2200);
+    });
+    $('tdEdit').addEventListener('click', () => {
+      $('todayFormCard').hidden = false;
+      $('todayHero').hidden = false;
+      box.hidden = true;
+      history.replaceState(null, '', location.pathname);
+      window.scrollTo({ top: $('todayFormCard').getBoundingClientRect().top + window.scrollY - 12, behavior: 'smooth' });
+    });
+    $('tdGoSaju').addEventListener('click', () => {
+      switchTab('saju', { scroll: false });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    if (!silent) {
+      const top = box.getBoundingClientRect().top + window.scrollY - 12;
+      window.scrollTo({ top, behavior: 'smooth' });
+    }
+  }
+
+  function saveTodayInput(input) {
+    try { localStorage.setItem(LS_TODAY, JSON.stringify({ y: input.y, m: input.m, d: input.d, h: input.hour })); } catch (e) {}
+  }
+  function loadTodayInput() {
+    try { const s = localStorage.getItem(LS_TODAY); return s ? JSON.parse(s) : null; } catch (e) { return null; }
+  }
+  function applyTodayInput(v) {
+    $('tYear').value = v.y; $('tMonth').value = v.m;
+    fillTodayDays(); $('tDay').value = v.d;
+    $('tHour').value = (v.h === null || v.h === undefined) ? '' : String(v.h);
+  }
+  function fillTodayDays() {
+    const y = +$('tYear').value, m = +$('tMonth').value;
+    const dSel = $('tDay'); const cur = +dSel.value || 1;
+    const max = new Date(y, m, 0).getDate();
+    dSel.innerHTML = '';
+    for (let d = 1; d <= max; d++) { const o = document.createElement('option'); o.value = d; o.textContent = d + '일'; dSel.appendChild(o); }
+    dSel.value = Math.min(cur, max);
+  }
+  function syncTodayFromSajuSaved() {
+    if ($('todayResult') && $('todayResult').hidden === false) return;
+    const cur = { y: +$('tYear').value, m: +$('tMonth').value, d: +$('tDay').value, h: $('tHour').value === '' ? null : +$('tHour').value };
+    if (!(cur.y === 1990 && cur.m === 1 && cur.d === 1 && cur.h === null)) return;
+    if (loadTodayInput()) return;
+    const s = loadInput();
+    if (!s || !s.y) return;
+    let y = s.y, m = s.m, d = s.d;
+    if (s.c) { const sol = S.lunarToSolar(s.y, s.m, !!s.l, s.d); if (sol) { y = sol.y; m = sol.m; d = sol.d; } }
+    applyTodayInput({ y, m, d, h: s.h });
+    $('todaySavedHint').hidden = false;
+  }
+
+  function initTodayForm() {
+    const ySel = $('tYear');
+    for (let y = 2100; y >= 1900; y--) { const o = document.createElement('option'); o.value = y; o.textContent = y + '년'; ySel.appendChild(o); }
+    const mSel = $('tMonth');
+    for (let m = 1; m <= 12; m++) { const o = document.createElement('option'); o.value = m; o.textContent = m + '월'; mSel.appendChild(o); }
+    ySel.value = 1990; mSel.value = 1; fillTodayDays(); $('tDay').value = 1;
+    const hSel = $('tHour');
+    const hours = [
+      ['', '시간 모름'], [23, '자시 23:00~24:00'], [0, '자시 00:00~01:00'], [1, '축시 01:00~03:00'],
+      [3, '인시 03:00~05:00'], [5, '묘시 05:00~07:00'], [7, '진시 07:00~09:00'], [9, '사시 09:00~11:00'],
+      [11, '오시 11:00~13:00'], [13, '미시 13:00~15:00'], [15, '신시 15:00~17:00'], [17, '유시 17:00~19:00'],
+      [19, '술시 19:00~21:00'], [21, '해시 21:00~23:00']
+    ];
+    hours.forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; hSel.appendChild(o); });
+    ySel.addEventListener('change', fillTodayDays);
+    mSel.addEventListener('change', fillTodayDays);
+    $('todayForm').addEventListener('submit', (e) => { e.preventDefault(); runToday(); });
+    const saved = loadTodayInput();
+    if (saved && saved.y) { applyTodayInput(saved); return; }
+    const s = loadInput();
+    if (s && s.y) {
+      let y = s.y, m = s.m, d = s.d;
+      if (s.c) { const sol = S.lunarToSolar(s.y, s.m, !!s.l, s.d); if (sol) { y = sol.y; m = sol.m; d = sol.d; } }
+      applyTodayInput({ y, m, d, h: s.h });
+      $('todaySavedHint').hidden = false;
+    }
+  }
+
+  function restoreTodayFromUrl() {
+    const p = new URLSearchParams(location.search);
+    const td = p.get('td');
+    if (!td) return false;
+    const mm = td.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if (!mm) return false;
+    const y = +mm[1], mo = +mm[2], d = +mm[3];
+    if (y < 1900 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > 31) return false;
+    switchTab('today', { scroll: false });
+    applyTodayInput({ y, m: mo, d, h: p.has('th') ? +p.get('th') : null });
+    window.scrollTo(0, 0);
+    runToday(true);
+    return true;
+  }
+
   // ---------------- url restore ----------------
   function restoreFromUrl() {
     const p = new URLSearchParams(location.search);
@@ -1072,7 +1652,11 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     initForm();
-    document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); run(); } });
+    initNameMatch();
+    initTodayForm();
+    document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.closest('#sajuForm')) { e.preventDefault(); run(); } });
+    if (restoreTodayFromUrl()) return;
+    if (restoreNameFromUrl()) return;
     const restored = restoreFromUrl();
     if (restored) {
       $('hero').style.paddingTop = '28px';
