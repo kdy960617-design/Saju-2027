@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080B14">
+<title>2027 정미년 신년운세 · 무료 사주풀이</title>
+<meta name="description" content="생년월일시만 넣으면 만세력으로 사주팔자와 오행, 2027 정미년 총운·재물·직장·연애·월별 흐름까지 무료로 풀어 드립니다.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kdy960617-design.github.io/Saju-2027/">
+<meta property="og:title" content="2027 정미년, 내 사주로 보는 신년운세 (무료)">
+<meta property="og:description" content="사주팔자 8글자 · 오행 밸런스 · 2027년 총운/재물/직장/연애/월별 흐름까지 전부 무료.">
+<meta property="og:image" content="assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="2027 정미년, 내 사주로 보는 신년운세 (무료)">
+<meta name="twitter:description" content="사주팔자 8글자 · 오행 밸런스 · 2027년 총운/재물/직장/연애/월별 흐름까지 전부 무료.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23080B14'/%3E%3Ctext x='32' y='42' font-size='26' text-anchor='middle' fill='%23DBBC7C' font-family='serif'%3E丁%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="hero" id="hero">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="seal" aria-hidden="true">丁未</div>
+    <p class="eyebrow">2027 · 붉은 양의 해</p>
+    <h1>내 사주로 보는<br><span class="hl">2027년 신년운세</span></h1>
+    <p class="hero-sub">만세력으로 세운 정확한 사주팔자와<br>2027년의 흐름을 전부 무료로.</p>
+    <ul class="chips">
+      <li>만세력 계산</li><li>결제 없음</li><li>1분</li>
+    </ul>
+  </header>
+
+  <section class="card form-card" id="formCard">
+    <form id="sajuForm" novalidate>
+      <div class="field">
+        <label class="label" for="name">이름 <span class="opt">선택</span></label>
+        <input id="name" type="text" maxlength="12" placeholder="이름을 넣으면 ‘○○님의 사주’로 표시됩니다" autocomplete="off">
+      </div>
+
+      <div class="field">
+        <span class="label">성별</span>
+        <div class="seg" id="genderSeg" role="group">
+          <button type="button" data-g="m" class="on">남성</button>
+          <button type="button" data-g="f">여성</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label">달력</span>
+        <div class="seg" id="calSeg" role="group">
+          <button type="button" data-c="0" class="on">양력</button>
+          <button type="button" data-c="1">음력</button>
+        </div>
+        <label class="leap" id="leapWrap" hidden><input type="checkbox" id="leap"><span>윤달</span></label>
+      </div>
+
+      <div class="field">
+        <span class="label">생년월일</span>
+        <div class="date-row">
+          <select id="year" aria-label="년"></select>
+          <select id="month" aria-label="월"></select>
+          <select id="day" aria-label="일"></select>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" for="hour">태어난 시간</span>
+        <select id="hour"></select>
+        <p class="hint">모르면 <b>시간 모름</b>으로 두세요. 세 기둥으로 풀이합니다.</p>
+      </div>
+
+      <p class="hint prefill" id="prefillHint" hidden>지난번에 본 사주로 채워뒀습니다. 버튼만 누르면 다시 볼 수 있어요.</p>
+      <button class="cta" type="submit">내 사주 열기</button>
+      <p class="form-note">입력값은 서버로 전송되지 않고 이 브라우저에서만 계산됩니다.</p>
+    </form>
+  </section>
+
+  <section id="result" class="result" hidden></section>
+
+  <footer class="foot">
+    <p>2027 정미년 신년운세 · 만세력 계산 + 명리 해석 규칙 기반</p>
+    <p class="tiny">재미와 참고용 콘텐츠입니다. 중요한 결정의 근거로 삼지 마세요.</p>
+  </footer>
+</div>
+
+<script src="assets/data/terms.js"></script>
+<script src="assets/data/lunar.js"></script>
+<script src="assets/saju.js"></script>
+<script src="assets/content.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
