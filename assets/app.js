@@ -14,6 +14,158 @@
 
   let state = { gender: 'm', cal: 0 };
 
+  // ---------------- 탭 · 히스토리(뒤로가기) ----------------
+  // 결과 화면을 열면 history.pushState로 엔트리를 쌓고, 브라우저/인앱 뒤로가기(popstate)나
+  // '← 처음으로' 버튼으로 그 탭의 입력(홈) 화면을 복원한다.
+  const TAB_VIEW = {
+    saju:  { view: 'viewSaju',  hero: 'hero',      form: 'formCard',      result: 'result',      tab: 'tabSaju' },
+    today: { view: 'viewToday', hero: 'todayHero', form: 'todayFormCard', result: 'todayResult', tab: 'tabToday' },
+    name:  { view: 'viewName',  hero: 'nameHero',  form: 'nameFormCard',  result: 'nameResult',  tab: 'tabName' }
+  };
+  const TAB_KEYS = ['saju', 'today', 'name'];
+  let activeTab = 'saju';
+  const tabScreen = { saju: 'home', today: 'home', name: 'home' };
+  const tabUrl = { saju: '', today: '', name: '' };
+  const tabInput = { saju: null, today: null, name: null };
+  const tabSig = { saju: '', today: '', name: '' };
+
+  function histState() {
+    const s = history.state;
+    return s && s.sz === 1 ? s : null;
+  }
+  function relUrl(u) {
+    if (!u) return location.pathname;
+    if (/^https?:\/\//i.test(u)) {
+      const a = document.createElement('a');
+      a.href = u;
+      return a.pathname + a.search;
+    }
+    return u;
+  }
+  function setActiveTabUI(tab) {
+    activeTab = tab;
+    TAB_KEYS.forEach(t => {
+      const b = $(TAB_VIEW[t].tab);
+      b.classList.toggle('on', t === tab);
+      b.setAttribute('aria-selected', String(t === tab));
+      $(TAB_VIEW[t].view).hidden = t !== tab;
+    });
+  }
+  function setTabScreen(tab, screen) {
+    const cfg = TAB_VIEW[tab];
+    const home = screen !== 'result';
+    $(cfg.hero).hidden = !home;
+    $(cfg.form).hidden = !home;
+    $(cfg.result).hidden = home;
+    tabScreen[tab] = home ? 'home' : 'result';
+  }
+  function applyScreen(tab, screen) {
+    const cfg = TAB_VIEW[tab];
+    let scr = screen === 'result' ? 'result' : 'home';
+    if (scr === 'result' && !$(cfg.result).innerHTML.trim()) scr = 'home';
+    setActiveTabUI(tab);
+    setTabScreen(tab, scr);
+    if (tab === 'today' && scr === 'home') syncTodayFromSajuSaved();
+    return scr;
+  }
+  function scrollToHomeForm(tab, behavior) {
+    const el = $(TAB_VIEW[tab].form);
+    const top = el.getBoundingClientRect().top + window.scrollY - 12;
+    window.scrollTo({ top: Math.max(0, top), behavior: behavior || 'smooth' });
+  }
+  function scrollToResult(tab, behavior) {
+    const el = $(TAB_VIEW[tab].result);
+    const top = el.getBoundingClientRect().top + window.scrollY - 12;
+    window.scrollTo({ top: Math.max(0, top), behavior: behavior || 'smooth' });
+  }
+  function pushHomeEntry(tab) {
+    const cur = histState();
+    history.pushState({ sz: 1, tab, screen: 'home', idx: cur ? cur.idx + 1 : 1 }, '', location.pathname);
+    tabScreen[tab] = 'home';
+  }
+  function pushResultEntry(tab, input, url) {
+    const cur = histState();
+    const rel = relUrl(url);
+    history.pushState({ sz: 1, tab, screen: 'result', idx: cur ? cur.idx + 1 : 1, url: rel, input: input || null }, '', rel);
+    tabScreen[tab] = 'result'; tabUrl[tab] = rel; tabInput[tab] = input || null; tabSig[tab] = rel;
+  }
+  function replaceResultEntry(tab, input, url, direct) {
+    const cur = histState();
+    const rel = relUrl(url);
+    const st = { sz: 1, tab, screen: 'result', idx: cur ? cur.idx : 0, url: rel, input: input || null };
+    if (direct) st.direct = true;
+    history.replaceState(st, '', rel);
+    tabScreen[tab] = 'result'; tabUrl[tab] = rel; tabInput[tab] = input || null; tabSig[tab] = rel;
+  }
+  function goHomeFromResult(tab) {
+    const cur = histState();
+    if (cur && cur.tab === tab && cur.screen === 'result' && !cur.direct && cur.idx > 0) {
+      history.back();   // popstate가 그 탭의 입력(홈) 화면을 복원한다
+      return;
+    }
+    // 공유 링크·파라미터로 바로 들어온 경우: 현재 엔트리를 홈으로 바꾼다
+    applyScreen(tab, 'home');
+    history.replaceState({ sz: 1, tab, screen: 'home', idx: cur ? cur.idx : 0 }, '', location.pathname);
+    scrollToHomeForm(tab, 'smooth');
+  }
+  function applyLocationState() {
+    const p = new URLSearchParams(location.search);
+    if (p.get('td') && $('todayResult').innerHTML.trim()) { applyScreen('today', 'result'); return; }
+    if (p.get('nm') && $('nameResult').innerHTML.trim()) { applyScreen('name', 'result'); return; }
+    if (p.get('d') && $('result').innerHTML.trim()) { applyScreen('saju', 'result'); return; }
+    applyScreen('saju', 'home');
+  }
+  function onPopState(e) {
+    const st = e.state;
+    if (!st || st.sz !== 1) { applyLocationState(); return; }
+    const tab = TAB_KEYS.includes(st.tab) ? st.tab : 'saju';
+    if (st.screen === 'result') {
+      // 그 사이 같은 탭을 다시 계산해 DOM이 바뀌었으면 이 엔트리의 입력으로 다시 그린다
+      if (st.input && st.url && tabSig[tab] !== st.url) {
+        rerenderResult(tab, st.input);
+        tabSig[tab] = st.url; tabUrl[tab] = st.url; tabInput[tab] = st.input;
+      }
+      applyScreen(tab, 'result');
+      scrollToResult(tab, 'auto');
+    } else {
+      applyScreen(tab, 'home');
+      scrollToHomeForm(tab, 'auto');
+    }
+  }
+  function rerenderResult(tab, input) {
+    if (tab === 'saju') {
+      fillSajuForm(input);
+      renderSajuCore(input);
+    } else if (tab === 'today') {
+      const h = input.hour === undefined ? null : input.hour;
+      applyTodayInput({ y: input.y, m: input.m, d: input.d, h });
+      drawTodayCore({ y: input.y, m: input.m, d: input.d, hour: h });
+    } else if (tab === 'name') {
+      fillNameForm(input);
+      drawNameCore(input.a, input.b, input.rel);
+    }
+  }
+  // 우측 하단 플로팅 '맨 위로 ↑' 버튼
+  function initToTop() {
+    const btn = $('toTop');
+    if (!btn) return;
+    let shown = false;
+    const update = () => {
+      const show = window.scrollY > 320;
+      if (show === shown) return;
+      shown = show;
+      btn.classList.toggle('on', show);
+      btn.setAttribute('aria-hidden', String(!show));
+      btn.tabIndex = show ? 0 : -1;
+    };
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    btn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    update();
+  }
+
   // ---------------- form ----------------
   function fillYears() {
     const ySel = $('year');
@@ -136,8 +288,7 @@
     };
   }
 
-  function run(silent) {
-    const input = currentInput();
+  function renderSajuCore(input) {
     const res = S.calcAll(input);
     const box = $('result');
     const old = box.querySelector('.error-msg');
@@ -147,21 +298,43 @@
       p.className = 'error-msg';
       p.textContent = res.error;
       $('formCard').appendChild(p);
-      return;
+      return false;
     }
     saveInput(input);
     const reading = C.reading(res, input);
     box.innerHTML = renderAll(res, reading, input);
     box.hidden = false;
-    $('formCard').hidden = true;
-    $('hero').hidden = true;
     bindSummary(res, reading);
     bindShare(res, reading, input);
-    history.replaceState(null, '', buildShareUrl(input));
-    if (!silent) {
-      const top = $('result').getBoundingClientRect().top + window.scrollY - 12;
-      window.scrollTo({ top, behavior: 'smooth' });
-    }
+    return true;
+  }
+
+  function fillSajuForm(input) {
+    if (!input) return;
+    state.gender = input.gender === 'f' ? 'f' : 'm';
+    [...$('genderSeg').children].forEach(b => b.classList.toggle('on', b.dataset.g === state.gender));
+    state.cal = input.lunar ? 1 : 0;
+    [...$('calSeg').children].forEach(b => b.classList.toggle('on', +b.dataset.c === state.cal));
+    fillYears();
+    $('year').value = input.y;
+    $('month').value = input.m;
+    $('leap').checked = !!(input.lunar && input.leap);
+    refreshLeap();
+    fillDays();
+    $('day').value = input.d;
+    $('name').value = input.name || '';
+    $('hour').value = (input.hour === null || input.hour === undefined) ? '' : String(input.hour);
+  }
+
+  function run(silent) {
+    const input = currentInput();
+    if (!renderSajuCore(input)) return;
+    setActiveTabUI('saju');
+    setTabScreen('saju', 'result');
+    const url = buildShareUrl(input);
+    if (silent) replaceResultEntry('saju', input, url, true);
+    else pushResultEntry('saju', input, url);
+    if (!silent) scrollToResult('saju', 'smooth');
   }
 
   function esc(s) {
@@ -785,7 +958,7 @@
         <b>${name ? name + '님의 사주' : '내 사주'}</b>
         <span>${solar}${lunar ? ' · ' + lunar : ''}${hourTxt}</span>
       </div>
-      <button class="edit-btn" id="editBtn">다시 입력</button>
+      <button class="edit-btn" id="editBtn" type="button">← 처음으로</button>
     </div>
 
     ${summaryCard(res, rd)}
@@ -808,6 +981,7 @@
         <div class="share-btns">
           <button class="btn-gold" id="saveImg">결과 이미지로 저장</button>
           <button class="btn-ghost" id="copyLink">링크 복사하기</button>
+          <button class="btn-home" id="backHomeBottom" type="button">← 처음으로 돌아가기</button>
         </div>
         <p class="share-toast" id="toast">복사했어요. 붙여넣기만 하면 됩니다.</p>
       </div>
@@ -828,12 +1002,8 @@
   }
 
   function bindShare(res, rd, input) {
-    $('editBtn').addEventListener('click', () => {
-      $('formCard').hidden = false;
-      $('hero').hidden = false;
-      $('result').hidden = true;
-      window.scrollTo({ top: $('formCard').getBoundingClientRect().top + window.scrollY - 12, behavior: 'smooth' });
-    });
+    $('editBtn').addEventListener('click', () => goHomeFromResult('saju'));
+    $('backHomeBottom').addEventListener('click', () => goHomeFromResult('saju'));
     $('copyLink').addEventListener('click', async () => {
       const url = location.origin + location.pathname + '?' + new URLSearchParams(
         [...new URLSearchParams(buildShareUrl(input))]).toString();
@@ -1083,7 +1253,6 @@
   };
 
   let nmRel = 'love';
-  let activeTab = 'saju';
 
   function syllableStroke(ch) {
     const code = ch.charCodeAt(0) - 0xAC00;
@@ -1132,6 +1301,7 @@
     }).join('');
 
     return `
+    <div class="result-topbar"><button class="edit-btn" id="nmHomeTop" type="button">← 처음으로</button></div>
     <div class="brand-line">재미로 보는 이름 궁합 · 상시 무료</div>
     <div class="nm-result-card">
       <div class="nm-names">${esc(a)} <i class="nm-heart" aria-hidden="true">♥</i> ${esc(b)} <span class="nm-rel">${relLabel}</span></div>
@@ -1154,7 +1324,7 @@
     <section class="sec">
       <div class="share-btns">
         <button class="btn-gold" id="nmCopy" type="button">결과 복사하기</button>
-        <button class="btn-ghost" id="nmAgain" type="button">다른 이름으로 보기</button>
+        <button class="btn-home" id="nmAgain" type="button">← 처음으로 돌아가기</button>
       </div>
       <p class="share-toast" id="nmToast">복사했어요. 붙여넣기만 하면 됩니다.</p>
     </section>
@@ -1183,6 +1353,42 @@
     return `${a} ♥ ${b} 이름 궁합 ${m.pctStr}% (${relLabel})\n${grade.title}\n${comment}\n\n재미로 보는 한글 획수 이름점 · 2027 정미년 신년운세\n${buildNameShareUrl(a, b, rel)}`;
   }
 
+  function fillNameForm(input) {
+    if (!input) return;
+    nmRel = ['love', 'friend', 'work'].includes(input.rel) ? input.rel : 'love';
+    [...$('relSeg').children].forEach(x => x.classList.toggle('on', x.dataset.r === nmRel));
+    $('nameA').value = input.a || '';
+    $('nameB').value = input.b || '';
+  }
+
+  function drawNameCore(a, b, rel) {
+    const m = nameMatchCalc(a, b);
+    const box = $('nameResult');
+    box.innerHTML = renderNameResult(a, b, rel, m);
+    box.hidden = false;
+
+    $('nmCopy').addEventListener('click', async () => {
+      const text = buildNameShareText(a, b, rel, m);
+      try { await navigator.clipboard.writeText(text); }
+      catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        ta.remove();
+      }
+      const toast = $('nmToast');
+      toast.classList.add('on');
+      clearTimeout(toast._t); toast._t = setTimeout(() => toast.classList.remove('on'), 2200);
+    });
+    $('nmAgain').addEventListener('click', () => goHomeFromResult('name'));
+    $('nmHomeTop').addEventListener('click', () => goHomeFromResult('name'));
+    $('nmGoSaju').addEventListener('click', () => {
+      switchTab('saju', { scroll: false });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
   function runNameMatch(silent) {
     const a = $('nameA').value.trim().replace(/\s+/g, '');
     const b = $('nameB').value.trim().replace(/\s+/g, '');
@@ -1199,56 +1405,30 @@
       form.appendChild(p);
       return;
     }
-    const m = nameMatchCalc(a, b);
-    const box = $('nameResult');
-    box.innerHTML = renderNameResult(a, b, nmRel, m);
-    box.hidden = false;
-    $('nameFormCard').hidden = true;
-    $('nameHero').hidden = true;
-    history.replaceState(null, '', buildNameShareUrl(a, b, nmRel));
-
-    $('nmCopy').addEventListener('click', async () => {
-      const text = buildNameShareText(a, b, nmRel, m);
-      try { await navigator.clipboard.writeText(text); }
-      catch (e) {
-        const ta = document.createElement('textarea');
-        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-        document.body.appendChild(ta); ta.select();
-        try { document.execCommand('copy'); } catch (_) {}
-        ta.remove();
-      }
-      const toast = $('nmToast');
-      toast.classList.add('on');
-      clearTimeout(toast._t); toast._t = setTimeout(() => toast.classList.remove('on'), 2200);
-    });
-    $('nmAgain').addEventListener('click', () => {
-      $('nameFormCard').hidden = false;
-      $('nameHero').hidden = false;
-      box.hidden = true;
-      history.replaceState(null, '', location.pathname);
-      window.scrollTo({ top: $('nameFormCard').getBoundingClientRect().top + window.scrollY - 12, behavior: 'smooth' });
-    });
-    $('nmGoSaju').addEventListener('click', () => {
-      switchTab('saju', { scroll: false });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-    if (!silent) {
-      const top = box.getBoundingClientRect().top + window.scrollY - 12;
-      window.scrollTo({ top, behavior: 'smooth' });
-    }
+    drawNameCore(a, b, nmRel);
+    setActiveTabUI('name');
+    setTabScreen('name', 'result');
+    const url = buildNameShareUrl(a, b, nmRel);
+    if (silent) replaceResultEntry('name', { a, b, rel: nmRel }, url, true);
+    else pushResultEntry('name', { a, b, rel: nmRel }, url);
+    if (!silent) scrollToResult('name', 'smooth');
   }
 
   function switchTab(tab, opts) {
-    activeTab = ['saju', 'today', 'name'].includes(tab) ? tab : 'saju';
-    ['saju', 'today', 'name'].forEach(t => {
-      const btn = $('tab' + t.charAt(0).toUpperCase() + t.slice(1));
-      btn.classList.toggle('on', t === activeTab);
-      btn.setAttribute('aria-selected', String(t === activeTab));
-    });
-    $('viewSaju').hidden = activeTab !== 'saju';
-    $('viewToday').hidden = activeTab !== 'today';
-    $('viewName').hidden = activeTab !== 'name';
-    if (activeTab === 'today') syncTodayFromSajuSaved();
+    opts = opts || {};
+    const target = TAB_KEYS.includes(tab) ? tab : 'saju';
+    const scr = tabScreen[target] === 'result' ? 'result' : 'home';
+    if (target !== activeTab && opts.history !== false) {
+      // 탭 이동도 히스토리에 남겨 브라우저 뒤로가기로 직전 화면으로 돌아갈 수 있게 한다.
+      // 결과 화면이 남아 있는 탭이면 그 입력 화면(홈)을 바로 아래에 두어 '← 처음으로'가 홈으로 가게 한다.
+      if (scr === 'result' && tabUrl[target]) {
+        pushHomeEntry(target);
+        pushResultEntry(target, tabInput[target], tabUrl[target]);
+      } else {
+        pushHomeEntry(target);
+      }
+    }
+    applyScreen(target, scr);
     if (!opts || opts.scroll !== false) window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -1261,8 +1441,14 @@
     $('nameForm').addEventListener('submit', (e) => { e.preventDefault(); runNameMatch(); });
     $('modeTabs').addEventListener('click', (e) => {
       const btn = e.target.closest('.mode-tab'); if (!btn) return;
-      if (btn.dataset.tab === activeTab) return;
-      switchTab(btn.dataset.tab);
+      const tab = btn.dataset.tab;
+      if (tab === activeTab) {
+        // 켜져 있는 탭을 다시 누르면: 결과 화면이면 입력(홈)으로, 홈이면 맨 위로
+        if (tabScreen[activeTab] === 'result') goHomeFromResult(activeTab);
+        else window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      switchTab(tab);
     });
   }
 
@@ -1277,7 +1463,7 @@
     [...$('relSeg').children].forEach(x => x.classList.toggle('on', x.dataset.r === rel));
     $('nameA').value = parts[0];
     $('nameB').value = parts[1];
-    switchTab('name', { scroll: false });
+    switchTab('name', { scroll: false, history: false });
     window.scrollTo(0, 0);
     runNameMatch(true);
     return true;
@@ -1435,6 +1621,7 @@
       </div>`).join('');
     const relHtml = f.rel && TD_REL_TEXT[f.rel] ? `<p class="td-rel">${TD_REL_TEXT[f.rel]}</p>` : '';
     return `
+    <div class="result-topbar"><button class="edit-btn" id="tdHomeTop" type="button">← 처음으로</button></div>
     <div class="brand-line">오늘의 운세 · 상시 무료</div>
     <div class="td-card">
       <div class="td-date">${dateLabelKST(f.today)} · 오늘 내게 들어오는 기운</div>
@@ -1468,7 +1655,7 @@
     <section class="sec">
       <div class="share-btns">
         <button class="btn-gold" id="tdCopy" type="button">오늘 운세 복사하기</button>
-        <button class="btn-ghost" id="tdEdit" type="button">생년월일 바꿔 보기</button>
+        <button class="btn-home" id="tdEdit" type="button">← 처음으로 돌아가기</button>
       </div>
       <p class="share-toast" id="tdToast">복사했어요. 붙여넣기만 하면 됩니다.</p>
     </section>
@@ -1496,13 +1683,7 @@
     return `${dateLabelKST(f.today)} 오늘의 운세 ${f.total}점\n${f.totalTier.grade} — ${f.totalTier.line}\n오늘은 ${gzKo}일, ${f.sipsin.line}.\n${domLines}\n\n오늘의 팁: ${f.goodItem} / 조심: ${f.careText}\n행운의 색 ${f.lucky.color} · 숫자 ${f.lucky.num} · 시간대 ${f.lucky.time}\n\n${buildTodayShareUrl(input)}`;
   }
 
-  function runToday(silent) {
-    const input = {
-      name: '', gender: 'm',
-      y: +$('tYear').value, m: +$('tMonth').value, d: +$('tDay').value,
-      hour: $('tHour').value === '' ? null : +$('tHour').value,
-      minute: 0, lunar: false, leap: false
-    };
+  function drawTodayCore(input) {
     const form = $('todayForm');
     const old = form.querySelector('.error-msg');
     if (old) old.remove();
@@ -1510,15 +1691,12 @@
     if (f.error) {
       const p = document.createElement('p');
       p.className = 'error-msg'; p.textContent = f.error; form.appendChild(p);
-      return;
+      return false;
     }
     saveTodayInput(input);
     const box = $('todayResult');
     box.innerHTML = renderToday(f);
     box.hidden = false;
-    $('todayFormCard').hidden = true;
-    $('todayHero').hidden = true;
-    history.replaceState(null, '', buildTodayShareUrl(input));
 
     $('tdCopy').addEventListener('click', async () => {
       const text = buildTodayShareText(f, input);
@@ -1534,21 +1712,30 @@
       toast.classList.add('on');
       clearTimeout(toast._t); toast._t = setTimeout(() => toast.classList.remove('on'), 2200);
     });
-    $('tdEdit').addEventListener('click', () => {
-      $('todayFormCard').hidden = false;
-      $('todayHero').hidden = false;
-      box.hidden = true;
-      history.replaceState(null, '', location.pathname);
-      window.scrollTo({ top: $('todayFormCard').getBoundingClientRect().top + window.scrollY - 12, behavior: 'smooth' });
-    });
+    $('tdEdit').addEventListener('click', () => goHomeFromResult('today'));
+    $('tdHomeTop').addEventListener('click', () => goHomeFromResult('today'));
     $('tdGoSaju').addEventListener('click', () => {
       switchTab('saju', { scroll: false });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
-    if (!silent) {
-      const top = box.getBoundingClientRect().top + window.scrollY - 12;
-      window.scrollTo({ top, behavior: 'smooth' });
-    }
+    return true;
+  }
+
+  function runToday(silent) {
+    const input = {
+      name: '', gender: 'm',
+      y: +$('tYear').value, m: +$('tMonth').value, d: +$('tDay').value,
+      hour: $('tHour').value === '' ? null : +$('tHour').value,
+      minute: 0, lunar: false, leap: false
+    };
+    if (!drawTodayCore(input)) return;
+    setActiveTabUI('today');
+    setTabScreen('today', 'result');
+    const saved = { y: input.y, m: input.m, d: input.d, hour: input.hour };
+    const url = buildTodayShareUrl(input);
+    if (silent) replaceResultEntry('today', saved, url, true);
+    else pushResultEntry('today', saved, url);
+    if (!silent) scrollToResult('today', 'smooth');
   }
 
   function saveTodayInput(input) {
@@ -1619,7 +1806,7 @@
     if (!mm) return false;
     const y = +mm[1], mo = +mm[2], d = +mm[3];
     if (y < 1900 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > 31) return false;
-    switchTab('today', { scroll: false });
+    switchTab('today', { scroll: false, history: false });
     applyTodayInput({ y, m: mo, d, h: p.has('th') ? +p.get('th') : null });
     window.scrollTo(0, 0);
     runToday(true);
@@ -1654,6 +1841,9 @@
     initForm();
     initNameMatch();
     initTodayForm();
+    initToTop();
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    window.addEventListener('popstate', onPopState);
     document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.closest('#sajuForm')) { e.preventDefault(); run(); } });
     if (restoreTodayFromUrl()) return;
     if (restoreNameFromUrl()) return;
@@ -1661,8 +1851,12 @@
     if (restored) {
       $('hero').style.paddingTop = '28px';
       run(true);
-    } else if (applySaved(loadInput())) {
+      return;
+    }
+    if (applySaved(loadInput())) {
       $('prefillHint').hidden = false;
     }
+    // 홈 화면을 첫 히스토리 엔트리로 기록 (뒤로가기 시 돌아올 기준점)
+    if (!histState()) history.replaceState({ sz: 1, tab: 'saju', screen: 'home', idx: 0 }, '', location.pathname + location.search);
   });
 })();

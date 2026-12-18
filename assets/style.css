@@ -341,9 +341,14 @@ select {
 .edit-btn {
   flex: 0 0 auto;
   appearance: none; border: 1px solid var(--line-strong); background: transparent;
-  color: var(--gold); font-family: inherit; font-size: 12px;
+  color: var(--gold); font-family: inherit; font-size: 12px; font-weight: 600;
   padding: 7px 12px; border-radius: 999px; cursor: pointer;
+  touch-action: manipulation; white-space: nowrap;
 }
+.edit-btn:active { transform: translateY(1px); }
+/* 오늘의 운세·이름 궁합 결과 상단의 홈 버튼 */
+.result-topbar { display: flex; justify-content: flex-end; margin: 10px 0 -4px; }
+.result-topbar .edit-btn { padding: 8px 14px; font-size: 12.5px; }
 
 /* 한눈에 보는 핵심 요약 카드 */
 .glance {
@@ -600,7 +605,13 @@ select {
   border: 1px solid var(--line-strong); cursor: pointer; padding: 14px; border-radius: 13px;
   background: transparent; color: var(--gold); font-family: inherit; font-size: 14.5px; font-weight: 600;
 }
-.btn-gold:active, .btn-ghost:active { transform: translateY(1px); }
+/* 결과 하단의 ‘← 처음으로 돌아가기’ 버튼 */
+.btn-home {
+  border: 1px dashed rgba(219,188,124,.55); cursor: pointer; padding: 14px; border-radius: 13px;
+  background: rgba(219,188,124,.09); color: #F6E7C6; font-family: inherit; font-size: 14.5px; font-weight: 700;
+  letter-spacing: .01em; touch-action: manipulation;
+}
+.btn-gold:active, .btn-ghost:active, .btn-home:active { transform: translateY(1px); }
 .share-toast {
   margin: 12px 0 0; font-size: 12px; color: var(--good);
   opacity: 0; transition: opacity .25s;
@@ -612,6 +623,35 @@ select {
   font-size: 11px; color: #5E6676; line-height: 1.9;
 }
 .foot .tiny { font-size: 10.5px; color: #4C5361; }
+
+/* ---------------- 우측 하단 플로팅 ‘맨 위로 ↑’ ---------------- */
+.to-top {
+  position: fixed;
+  right: max(16px, calc((100vw - 460px) / 2 + 16px));
+  bottom: calc(44px + env(safe-area-inset-bottom, 0px));
+  z-index: 80;
+  width: 46px; height: 46px;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0; margin: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(219,188,124,.5);
+  background:
+    radial-gradient(120% 120% at 30% 15%, rgba(219,188,124,.22), transparent 55%),
+    linear-gradient(180deg, #182036, #0B1120);
+  color: #F6E7C6;
+  box-shadow: 0 12px 26px -10px rgba(0,0,0,.85), 0 0 0 4px rgba(219,188,124,.07), inset 0 1px 0 rgba(255,255,255,.14);
+  cursor: pointer;
+  opacity: 0; visibility: hidden;
+  transform: translateY(10px) scale(.9);
+  transition: opacity .22s ease, transform .22s ease, visibility .22s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.to-top.on { opacity: 1; visibility: visible; transform: none; }
+.to-top:active { transform: translateY(1px) scale(.96); }
+@media (prefers-reduced-motion: reduce) {
+  .to-top { transition: opacity .01s linear, visibility .01s linear; transform: none; }
+}
 
 @media (max-width: 360px) {
   .hero h1 { font-size: 24px; }
