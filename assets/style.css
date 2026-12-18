@@ -275,10 +275,10 @@ select {
 .gl-pill i { font-style: normal; font-weight: 500; font-size: 9.5px; color: var(--muted); }
 .gl-pill.good { color: #8FD0AA; border-color: rgba(99,185,138,.42); background: rgba(99,185,138,.10); }
 .gl-pill.warn { color: #E8A492; border-color: rgba(206,122,102,.45); background: rgba(206,122,102,.12); }
-.gl-elems { font-size: 13px; font-weight: 600; color: var(--ivory); line-height: 1.5; }
+.gl-elems { gap: 0; font-size: 13px; font-weight: 600; color: var(--ivory); line-height: 1.5; }
 .gl-elems b { font-family: "Noto Serif KR", "Noto Serif CJK KR", serif; font-size: 15px; font-weight: 600; }
-.gl-elems .gl-tag { font-size: 10px; font-weight: 500; color: #9AA3B4; }
-.gl-elems .gl-dot { font-style: normal; color: #5C6474; margin: 0 1px; }
+.gl-elems .gl-tag { margin-right: 4px; font-size: 10px; font-weight: 500; color: #9AA3B4; }
+.gl-elems .gl-dot { margin: 0 5px; font-style: normal; color: #5C6474; }
 .gl-elems span:not(.gl-tag) { color: #C8CBD4; font-weight: 500; }
 .gl-mon {
   display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 4px;
