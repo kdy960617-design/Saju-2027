@@ -4,32 +4,102 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080B14">
-<title>2027 정미년 신년운세 · 연말·연초 무료 이벤트</title>
-<meta name="description" content="생년월일시만 넣으면 내 사주 여덟 글자와 타고난 기질·기운, 태어난 시간 해설, 귀인, 10년 큰 흐름과 2027년 총운·월별 흐름까지. 연말·연초 무료 이벤트로 정가 1,800원 → 0원, 쉽게 풀어 드립니다. 만세력 일진으로 보는 오늘의 운세와 재미로 보는 한글 획수 이름 궁합도 상시 무료.">
-<meta property="og:url" content="https://kdy960617-design.github.io/Saju-2027/">
+<title>2027 정미년 신년운세 · 무료 사주·궁합·타로·포춘쿠키</title>
+<meta name="description" content="생년월일시만 넣으면 내 사주 여덟 글자와 2027년 총운·월별 흐름까지 무료로. 사주 궁합·오늘의 운세·이름 궁합·오늘의 타로·포춘쿠키·2027 띠별 운세까지 전부 상시 무료, 쉽게 풀어 드립니다.">
+<meta property="og:url" content="https://saju-2027-theta.vercel.app/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="2027 정미년, 내 사주로 보는 신년운세 · 연말·연초 무료 이벤트">
-<meta property="og:description" content="사주팔자 8글자 · 오행 밸런스 · 2027년 총운/재물/직장/연애/월별 흐름까지. 연말·연초 무료 이벤트로 1,800원 → 0원.">
+<meta property="og:title" content="2027 정미년, 내 사주로 보는 신년운세 · 무료 사주·궁합·타로·포춘쿠키">
+<meta property="og:description" content="사주팔자 8글자 · 2027년 총운/재물/직장/연애/월별 흐름 + 사주 궁합·타로·포춘쿠키·띠별 운세까지 전부 무료. 연말·연초 무료 이벤트로 1,800원 → 0원.">
 <meta property="og:image" content="assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="2027 정미년, 내 사주로 보는 신년운세 · 연말·연초 무료 이벤트">
-<meta name="twitter:description" content="사주팔자 8글자 · 오행 밸런스 · 2027년 총운/재물/직장/연애/월별 흐름까지. 연말·연초 무료 이벤트로 1,800원 → 0원.">
+<meta name="twitter:title" content="2027 정미년, 내 사주로 보는 신년운세 · 무료 사주·궁합·타로·포춘쿠키">
+<meta name="twitter:description" content="사주팔자 8글자 · 2027년 총운/재물/직장/연애/월별 흐름 + 사주 궁합·타로·포춘쿠키·띠별 운세까지 전부 무료. 연말·연초 무료 이벤트로 1,800원 → 0원.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23080B14'/%3E%3Ctext x='32' y='42' font-size='26' text-anchor='middle' fill='%23DBBC7C' font-family='serif'%3E丁%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
 <div class="app">
 
-  <nav class="mode-tabs" id="modeTabs" role="tablist" aria-label="보기 선택">
-    <button type="button" class="mode-tab on" id="tabSaju" role="tab" aria-selected="true" data-tab="saju">2027 신년 사주</button>
-    <button type="button" class="mode-tab" id="tabToday" role="tab" aria-selected="false" data-tab="today">오늘의 운세</button>
-    <button type="button" class="mode-tab" id="tabName" role="tab" aria-selected="false" data-tab="name">이름 궁합</button>
-  </nav>
+  <!-- ================= 앱형 홈 (메뉴 그리드) ================= -->
+  <main id="viewHome" class="view">
+    <header class="home-hero">
+      <div class="event-badge">
+        <span class="eb-star" aria-hidden="true">✦</span>
+        <span class="eb-text">연말·연초 특별 무료 이벤트</span>
+        <span class="eb-star" aria-hidden="true">✦</span>
+      </div>
+      <div class="seal seal-sm" aria-hidden="true">丁未</div>
+      <p class="eyebrow">2027 · 붉은 양의 해</p>
+      <h1>오늘의 운을<br><span class="hl">전부 무료로</span> 꺼내 보세요</h1>
+      <p class="hero-sub">사주·궁합·타로·포춘쿠키까지<br>한눈에 고르고 바로 보는 무료 운세.</p>
+    </header>
 
-  <main id="viewSaju">
+    <section class="profile-card" id="homeProfile" hidden aria-label="저장된 내 프로필">
+      <div class="pc-info">
+        <span class="pc-label">저장된 내 프로필</span>
+        <b id="homeProfileLine"></b>
+      </div>
+      <div class="pc-actions">
+        <button type="button" class="pc-btn" data-go="today">오늘의 운세</button>
+        <button type="button" class="pc-btn" data-go="gunghap">사주 궁합</button>
+        <button type="button" class="pc-btn" data-go="saju">사주 보기</button>
+      </div>
+    </section>
+    <p class="profile-empty" id="homeProfileEmpty">사주를 한 번 보면 이 기기에 내 생년월일이 저장돼 오늘의 운세·사주 궁합에 다시 입력하지 않아도 돼요.</p>
+
+    <nav class="menu-grid" id="menuGrid" aria-label="무료 운세 메뉴">
+      <button type="button" class="menu-card flagship" data-go="saju">
+        <span class="badge hot">HOT</span>
+        <span class="mc-icon" aria-hidden="true">🔮</span>
+        <span class="mc-main"><span class="mc-title">2027 신년운세</span><span class="mc-sub">10가지 정밀 풀이 · 대운</span></span>
+        <span class="mc-deal"><del>1,800원</del> <i aria-hidden="true">→</i> <b>0원</b></span>
+      </button>
+      <button type="button" class="menu-card" data-go="gunghap">
+        <span class="badge free">FREE</span>
+        <span class="mc-icon" aria-hidden="true">💞</span>
+        <span class="mc-title">사주 궁합</span>
+        <span class="mc-sub">두 사람 생일 궁합</span>
+      </button>
+      <button type="button" class="menu-card" data-go="today">
+        <span class="badge free">FREE</span>
+        <span class="mc-icon" aria-hidden="true">🌤️</span>
+        <span class="mc-title">오늘의 운세</span>
+        <span class="mc-sub">매일 바뀌는 오늘 기운</span>
+      </button>
+      <button type="button" class="menu-card" data-go="tarot">
+        <span class="badge free">FREE</span>
+        <span class="mc-icon" aria-hidden="true">🃏</span>
+        <span class="mc-title">오늘의 타로</span>
+        <span class="mc-sub">카드 한 장으로 오늘 메시지</span>
+      </button>
+      <button type="button" class="menu-card" data-go="name">
+        <span class="badge free">FREE</span>
+        <span class="mc-icon" aria-hidden="true">✍️</span>
+        <span class="mc-title">이름 궁합</span>
+        <span class="mc-sub">한글 획수 이름점</span>
+      </button>
+      <button type="button" class="menu-card" data-go="cookie">
+        <span class="badge free">FREE</span>
+        <span class="mc-icon" aria-hidden="true">🥠</span>
+        <span class="mc-title">포춘쿠키</span>
+        <span class="mc-sub">쿠키를 깨고 오늘의 한 줄</span>
+      </button>
+      <button type="button" class="menu-card" data-go="tti">
+        <span class="badge free">FREE</span>
+        <span class="mc-icon" aria-hidden="true">🐯</span>
+        <span class="mc-title">2027 띠별 운세</span>
+        <span class="mc-sub">12띠 핵심 흐름·좋은 달</span>
+      </button>
+    </nav>
+
+    <p class="home-note">모든 운세는 재미와 참고용이에요.<br>입력한 정보는 서버로 전송되지 않고 이 브라우저에서만 계산돼요.</p>
+  </main>
+
+  <!-- ================= 2027 신년 사주 ================= -->
+  <main id="viewSaju" class="view" hidden>
   <header class="hero" id="hero">
     <div class="hero-glow" aria-hidden="true"></div>
     <div class="event-badge">
@@ -85,6 +155,11 @@
         <p class="hint">모르면 <b>시간 모름</b>으로 두세요. 시간을 넣으면 시주·말년운·오행 분포·<b>용신</b>까지 달라집니다.</p>
       </div>
 
+      <label class="profile-toggle-row">
+        <input type="checkbox" class="profile-toggle" id="sajuSaveProfile" checked>
+        <span>내 정보를 이 기기에 저장<em>다음에 오늘의 운세·사주 궁합에 자동으로 채워져요</em></span>
+      </label>
+
       <p class="hint prefill" id="prefillHint" hidden>지난번에 본 사주로 채워뒀습니다. 버튼만 누르면 다시 볼 수 있어요.</p>
       <div class="event-offer" aria-label="연말·연초 무료 이벤트, 정가 1,800원에서 0원">
         <div class="eo-head"><span class="eo-star" aria-hidden="true">✦</span><span class="eo-label">연말·연초 무료 이벤트</span><span class="eo-star" aria-hidden="true">✦</span></div>
@@ -103,7 +178,8 @@
   <section id="result" class="result" hidden></section>
   </main>
 
-  <main id="viewToday" hidden>
+  <!-- ================= 오늘의 운세 ================= -->
+  <main id="viewToday" class="view" hidden>
   <header class="name-hero" id="todayHero">
     <div class="free-badge"><span aria-hidden="true">✦</span> 누구나 상시 무료 · 매일 바뀌는 오늘 운세 <span aria-hidden="true">✦</span></div>
     <div class="name-emblem" aria-hidden="true">今</div>
@@ -136,7 +212,8 @@
   <section id="todayResult" class="result" hidden></section>
   </main>
 
-  <main id="viewName" hidden>
+  <!-- ================= 이름 궁합 ================= -->
+  <main id="viewName" class="view" hidden>
   <header class="name-hero" id="nameHero">
     <div class="free-badge"><span aria-hidden="true">✦</span> 누구나 상시 무료 <span aria-hidden="true">✦</span></div>
     <div class="name-emblem" aria-hidden="true">名</div>
@@ -171,11 +248,232 @@
   <section id="nameResult" class="result" hidden></section>
   </main>
 
+  <!-- ================= 사주 궁합 (신규) ================= -->
+  <main id="viewGunghap" class="view" hidden>
+  <header class="name-hero" id="ghHero">
+    <div class="free-badge"><span aria-hidden="true">✦</span> 누구나 상시 무료 · 커플·친구 공유용 <span aria-hidden="true">✦</span></div>
+    <div class="name-emblem" aria-hidden="true">緣</div>
+    <p class="eyebrow">두 사람의 생년월일로 보는 · 사주 궁합</p>
+    <h1>우리, <span class="hl">사주 궁합</span> 몇 점?</h1>
+    <p class="hero-sub">태어난 날의 기운을 맞춰 보면<br>잘 맞는 점과 조심할 점이 한눈에 보여요.</p>
+  </header>
+
+  <section class="card form-card" id="ghFormCard">
+    <form id="ghForm" novalidate>
+      <div class="gh-person me">
+        <div class="gh-person-head">
+          <span class="gh-who">나</span>
+          <div class="seg gh-sex" id="ghAGender" role="group" aria-label="내 성별">
+            <button type="button" data-g="m" class="on">남성</button>
+            <button type="button" data-g="f">여성</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="label">생년월일 <span class="opt">양력</span></span>
+          <div class="date-row">
+            <select id="ghAY" aria-label="내 태어난 해"></select>
+            <select id="ghAM" aria-label="내 태어난 달"></select>
+            <select id="ghAD" aria-label="내 태어난 날"></select>
+          </div>
+        </div>
+        <div class="field">
+          <span class="label" for="ghAH">태어난 시간 <span class="opt">선택</span></span>
+          <select id="ghAH"></select>
+        </div>
+      </div>
+
+      <div class="gh-person you">
+        <div class="gh-person-head">
+          <span class="gh-who">상대방</span>
+          <div class="seg gh-sex" id="ghBGender" role="group" aria-label="상대방 성별">
+            <button type="button" data-g="f" class="on">여성</button>
+            <button type="button" data-g="m">남성</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="label">생년월일 <span class="opt">양력</span></span>
+          <div class="date-row">
+            <select id="ghBY" aria-label="상대방 태어난 해"></select>
+            <select id="ghBM" aria-label="상대방 태어난 달"></select>
+            <select id="ghBD" aria-label="상대방 태어난 날"></select>
+          </div>
+        </div>
+        <div class="field">
+          <span class="label" for="ghBH">태어난 시간 <span class="opt">선택</span></span>
+          <select id="ghBH"></select>
+        </div>
+      </div>
+
+      <button type="button" class="gh-load-btn" id="ghLoadProfile" hidden>저장된 내 프로필 불러오기</button>
+      <p class="hint prefill" id="ghProfileHint" hidden>저장된 프로필로 ‘나’ 칸을 채웠어요. 상대 생일만 넣으면 바로 볼 수 있어요.</p>
+
+      <div class="field">
+        <span class="label">두 사람은?</span>
+        <div class="seg" id="ghRelSeg" role="group">
+          <button type="button" data-r="love" class="on">연인·썸</button>
+          <button type="button" data-r="friend">친구</button>
+          <button type="button" data-r="work">직장·동료</button>
+        </div>
+      </div>
+
+      <label class="profile-toggle-row">
+        <input type="checkbox" class="profile-toggle" id="ghSaveProfile" checked>
+        <span>내 정보를 이 기기에 저장<em>다음에 ‘나’ 칸에 자동으로 채워져요</em></span>
+      </label>
+      <button class="cta" type="submit">사주 궁합 보기</button>
+      <p class="form-note">상시 무료 · 입력값은 서버로 전송되지 않고 이 브라우저에서만 계산됩니다.</p>
+    </form>
+  </section>
+
+  <section id="ghResult" class="result" hidden></section>
+  </main>
+
+  <!-- ================= 오늘의 타로 (신규) ================= -->
+  <main id="viewTarot" class="view" hidden>
+  <header class="name-hero" id="trHero">
+    <div class="free-badge"><span aria-hidden="true">✦</span> 누구나 상시 무료 <span aria-hidden="true">✦</span></div>
+    <div class="name-emblem" aria-hidden="true">☽</div>
+    <p class="eyebrow">메이저 아르카나 22장 · 오늘의 타로</p>
+    <h1>오늘의 <span class="hl">타로 카드</span> 한 장</h1>
+    <p class="hero-sub">마음이 끌리는 카드 한 장을 골라 뒤집어 보세요.<br>오늘의 메시지를 한눈에 풀어 드려요.</p>
+  </header>
+
+  <section class="card pick-card" id="trPickCard">
+    <p class="pick-hint">22장 중 <b>마음이 가는 카드 한 장</b>을 톡 눌러 주세요</p>
+    <div class="tr-grid" id="trGrid" role="group" aria-label="타로 카드 22장"></div>
+    <p class="pick-note">카드를 누르면 뒤집히며 오늘의 메시지가 열려요.</p>
+  </section>
+
+  <section id="trResult" class="result" hidden></section>
+  </main>
+
+  <!-- ================= 오늘의 포춘쿠키 (신규) ================= -->
+  <main id="viewCookie" class="view" hidden>
+  <header class="name-hero" id="ckHero">
+    <div class="free-badge"><span aria-hidden="true">✦</span> 누구나 상시 무료 <span aria-hidden="true">✦</span></div>
+    <div class="name-emblem" aria-hidden="true">福</div>
+    <p class="eyebrow">쿠키를 깨면 나오는 · 오늘의 한 줄</p>
+    <h1>오늘의 <span class="hl">포춘쿠키</span></h1>
+    <p class="hero-sub">쿠키를 톡 눌러 깨면 오늘의 한 줄 조언과<br>행운의 색·숫자·방향을 알려 드려요.</p>
+  </header>
+
+  <section class="card pick-card ck-pick" id="ckPickCard">
+    <button type="button" class="ck-cookie" id="ckCookie" aria-label="포춘쿠키 깨기">
+      <span class="ck-emoji" aria-hidden="true">🥠</span>
+      <span class="ck-spark" aria-hidden="true">✦</span>
+    </button>
+    <p class="pick-hint" id="ckTapHint">쿠키를 <b>톡!</b> 눌러서 깨 보세요</p>
+    <p class="pick-note">하루에 한 번, 오늘의 쿠키가 정해져 있어요.</p>
+  </section>
+
+  <section id="ckResult" class="result" hidden></section>
+  </main>
+
+  <!-- ================= 2027 띠별 운세 (신규) ================= -->
+  <main id="viewTti" class="view" hidden>
+  <header class="name-hero" id="tiHero">
+    <div class="free-badge"><span aria-hidden="true">✦</span> 누구나 상시 무료 · 생년월일 입력 없이 <span aria-hidden="true">✦</span></div>
+    <div class="name-emblem" aria-hidden="true">未</div>
+    <p class="eyebrow">2027 정미년 · 12지신 띠별 운세</p>
+    <h1>내 띠로 보는 <span class="hl">2027년 운세</span></h1>
+    <p class="hero-sub">생년월일 없이 띠만 톡 누르면<br>2027년 핵심 흐름과 좋은 달·조심할 달을 보여줘요.</p>
+  </header>
+
+  <section class="card pick-card" id="tiPickCard">
+    <p class="pick-hint">내 띠를 <b>톡!</b> 골라 주세요</p>
+    <div class="ti-grid" id="tiGrid" role="group" aria-label="12지신 띠 선택"></div>
+    <p class="pick-note">태어난 해의 띠를 고르면 돼요. (예: 1990년생 = 말띠)</p>
+  </section>
+
+  <section id="tiResult" class="result" hidden></section>
+  </main>
+
+  <!-- ================= 미니운세 허브 ================= -->
+  <main id="viewMini" class="view" hidden>
+  <header class="name-hero">
+    <div class="free-badge"><span aria-hidden="true">✦</span> 전부 상시 무료 <span aria-hidden="true">✦</span></div>
+    <div class="name-emblem" aria-hidden="true">✦</div>
+    <p class="eyebrow">가볍게 한 장씩 · 미니운세</p>
+    <h1>오늘의 <span class="hl">미니운세</span> 모음</h1>
+    <p class="hero-sub">타로 한 장, 포춘쿠키, 띠별 운세까지<br>1분이면 끝나는 재미있는 무료 운세.</p>
+  </header>
+  <nav class="menu-grid" aria-label="미니운세 메뉴">
+    <button type="button" class="menu-card" data-go="tarot">
+      <span class="badge free">FREE</span>
+      <span class="mc-icon" aria-hidden="true">🃏</span>
+      <span class="mc-title">오늘의 타로</span>
+      <span class="mc-sub">카드 한 장으로 오늘 메시지</span>
+    </button>
+    <button type="button" class="menu-card" data-go="cookie">
+      <span class="badge free">FREE</span>
+      <span class="mc-icon" aria-hidden="true">🥠</span>
+      <span class="mc-title">포춘쿠키</span>
+      <span class="mc-sub">쿠키를 깨고 오늘의 한 줄</span>
+    </button>
+    <button type="button" class="menu-card" data-go="tti">
+      <span class="badge free">FREE</span>
+      <span class="mc-icon" aria-hidden="true">🐯</span>
+      <span class="mc-title">2027 띠별 운세</span>
+      <span class="mc-sub">12띠 핵심 흐름·좋은 달</span>
+    </button>
+    <button type="button" class="menu-card" data-go="gunghap">
+      <span class="badge free">FREE</span>
+      <span class="mc-icon" aria-hidden="true">💞</span>
+      <span class="mc-title">사주 궁합</span>
+      <span class="mc-sub">두 사람 생일 궁합</span>
+    </button>
+    <button type="button" class="menu-card" data-go="today">
+      <span class="badge free">FREE</span>
+      <span class="mc-icon" aria-hidden="true">🌤️</span>
+      <span class="mc-title">오늘의 운세</span>
+      <span class="mc-sub">매일 바뀌는 오늘 기운</span>
+    </button>
+    <button type="button" class="menu-card" data-go="name">
+      <span class="badge free">FREE</span>
+      <span class="mc-icon" aria-hidden="true">✍️</span>
+      <span class="mc-title">이름 궁합</span>
+      <span class="mc-sub">한글 획수 이름점</span>
+    </button>
+  </nav>
+  </main>
+
+  <!-- ================= 최근 기록 ================= -->
+  <main id="viewRecent" class="view" hidden>
+  <header class="sub-hero">
+    <div class="name-emblem" aria-hidden="true">記</div>
+    <p class="eyebrow">이 기기에만 저장 · 최대 10개</p>
+    <h1>최근 본 <span class="hl">운세 기록</span></h1>
+    <p class="hero-sub">최근에 본 운세를 다시 열어 볼 수 있어요.</p>
+  </header>
+  <div class="recent-list" id="recentList"></div>
+  <div class="recent-foot"><button type="button" class="rc-clear" id="recentClear">기록 지우기</button></div>
+  </main>
+
   <footer class="foot">
     <p>2027 정미년 신년운세 · 만세력 계산 + 명리 해석 규칙 기반</p>
     <p class="tiny">재미와 참고용 콘텐츠입니다. 중요한 결정의 근거로 삼지 마세요.</p>
   </footer>
 </div>
+
+<!-- ================= 하단 고정 내비게이션 ================= -->
+<nav class="bottom-nav" id="bottomNav" aria-label="주요 메뉴">
+  <div class="bn-inner">
+    <button type="button" class="bn-item on" data-nav="home" id="bnHome" aria-current="page">
+      <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" focusable="false"><path d="M3 10.8 12 3.5l9 7.3M5.4 9.4V20h4.8v-5.6h3.6V20h4.8V9.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>홈</span>
+    </button>
+    <button type="button" class="bn-item" data-nav="saju" id="bnSaju">
+      <span class="bn-glyph" aria-hidden="true">丁</span><span>2027 사주</span>
+    </button>
+    <button type="button" class="bn-item" data-nav="mini" id="bnMini">
+      <span class="bn-glyph" aria-hidden="true">✦</span><span>미니운세</span>
+    </button>
+    <button type="button" class="bn-item" data-nav="recent" id="bnRecent">
+      <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.6V12l3.1 1.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>최근기록</span>
+    </button>
+  </div>
+</nav>
 
 <button type="button" class="to-top" id="toTop" aria-label="맨 위로" aria-hidden="true" tabindex="-1">
   <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
