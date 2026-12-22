@@ -125,6 +125,7 @@ apps/saju-2027/
 - Pages: **gh-pages** 브랜치 루트에서 배포 → https://kdy960617-design.github.io/Saju-2027/
 - Vercel: https://saju-2027-theta.vercel.app/ (`main` 푸시 시 자동 배포)
 - `main`·`gh-pages` 두 브랜치를 같은 커밋으로 유지합니다.
+- 방문자 집계: `index.html`의 `</head>` 직전에 Vercel Web Analytics 공식 스니펫(`/_vercel/insights/script.js`)을 넣었습니다. Vercel 대시보드 → `Saju-2027` 프로젝트 → **Analytics → Enable**을 한 번 켜야 수집이 시작됩니다. GitHub Pages에서는 해당 경로가 404일 뿐 `defer`라 앱 동작에는 영향이 없습니다.
 
 ## 6. 커스터마이즈 지점
 
