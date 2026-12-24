@@ -5,6 +5,28 @@
   'use strict';
   const S = window.Saju, C = window.Content;
   const $ = (id) => document.getElementById(id);
+  // 태어난 시간 정규화 — 시간 <select>의 옵션은 [23, 0, 1, 3, 5, …, 21] 대표 시각만 있다.
+  // URL(?h= · ?th= · ?ghh=)이나 저장값에 12처럼 옵션에 없는 시각이 오면 <select>가
+  // 매칭할 옵션이 없어 빈칸(시간 모름)으로 풀리고, 그 결과가 URL을 다시 써 'h'까지 지워졌다.
+  // 그래서 그 시각이 속한 시(時)의 대표값으로 맞춰 넣는다 (12 → 11 오시, 10 → 9 사시).
+  function normHour(v) {
+    if (v === null || v === undefined || v === '') return null;
+    const s = String(v).trim();
+    if (s === '' || s === '-') return null;
+    const n = Number(s);
+    if (!Number.isFinite(n)) return null;
+    const h = Math.floor(n);
+    if (h < 0 || h > 23) return null;
+    if (h === 0 || h === 23) return h;
+    return h % 2 === 1 ? h : h - 1;
+  }
+  function setHourSelect(sel, v) {
+    if (!sel) return null;
+    const h = normHour(v);
+    sel.value = h === null ? '' : String(h);
+    if (h !== null && sel.value === '') sel.value = String(h);
+    return h;
+  }
   const ELEM_CLASS = ['el-mok', 'el-hwa', 'el-to', 'el-geum', 'el-su'];
   const ELEM_COLOR = ['#55A877', '#D97362', '#C9A45F', '#AEB6C4', '#6B90BC'];
   const REL_BADGE = { '합': '시너지', '충': '부딪힘', '형': '예민함', '해': '예민함', '파': '어긋남', '비화': '겹침' };
@@ -362,7 +384,7 @@
     fillDays();
     $('day').value = input.d;
     $('name').value = input.name || '';
-    $('hour').value = (input.hour === null || input.hour === undefined) ? '' : String(input.hour);
+    setHourSelect($('hour'), input.hour);
   }
 
   function run(silent) {
@@ -1259,7 +1281,7 @@
     $('day').value = saved.d;
     if (saved.l) $('leap').checked = true;
     if (saved.n) $('name').value = saved.n;
-    if (saved.h !== null && saved.h !== undefined) $('hour').value = saved.h;
+    if (saved.h !== null && saved.h !== undefined) setHourSelect($('hour'), saved.h);
     return true;
   }
 
@@ -1800,7 +1822,7 @@
   function applyTodayInput(v) {
     $('tYear').value = v.y; $('tMonth').value = v.m;
     fillTodayDays(); $('tDay').value = v.d;
-    $('tHour').value = (v.h === null || v.h === undefined) ? '' : String(v.h);
+    setHourSelect($('tHour'), v.h);
   }
   function fillTodayDays() {
     const y = +$('tYear').value, m = +$('tMonth').value;
@@ -1860,7 +1882,7 @@
     const y = +mm[1], mo = +mm[2], d = +mm[3];
     if (y < 1900 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > 31) return false;
     switchTab('today', { scroll: false, history: false });
-    applyTodayInput({ y, m: mo, d, h: p.has('th') ? +p.get('th') : null });
+    applyTodayInput({ y, m: mo, d, h: p.has('th') ? normHour(p.get('th')) : null });
     window.scrollTo(0, 0);
     runToday(true);
     return true;
@@ -1886,7 +1908,7 @@
     refreshLeap(); fillDays();
     $('day').value = d;
     if (p.get('l') === '1') $('leap').checked = true;
-    if (p.has('h')) $('hour').value = p.get('h');
+    if (p.has('h')) setHourSelect($('hour'), p.get('h'));
     return true;
   }
 
@@ -2347,7 +2369,7 @@
     $(p + 'Y').value = v.y; $(p + 'M').value = v.m;
     syncDayOptions($(p + 'Y'), $(p + 'M'), $(p + 'D'));
     $(p + 'D').value = v.d;
-    $(p + 'H').value = (v.hour === null || v.hour === undefined) ? '' : String(v.hour);
+    setHourSelect($(p + 'H'), v.hour);
     const key = p === 'ghA' ? 'a' : 'b';
     ghGender[key] = g === 'f' ? 'f' : 'm';
     const seg = $(p === 'ghA' ? 'ghAGender' : 'ghBGender');
@@ -2457,7 +2479,7 @@
     const da = parseD(parts[0]), db = parseD(parts[1]);
     if (!da || !db) return false;
     const hh = (p.get('ghh') || '-,-').split(',');
-    const parseH = (s) => (s === undefined || s === '-' || s === '') ? null : +s;
+    const parseH = (s) => normHour(s);
     const gg = (p.get('ghg') || 'm,f').split(',');
     const rel = ['love', 'friend', 'work'].includes(p.get('gr')) ? p.get('gr') : 'love';
     const input = {
